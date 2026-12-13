@@ -107,8 +107,8 @@ The 1,500 photos from the two public datasets are not included in this table, be
 Requires Python 3.12 or newer. The project is developed on an Apple Silicon Mac (GPU through Metal). The code also supports CUDA and CPU, but neither has been tested.
 
 ```bash
-git clone https://github.com/louisvoz57700/detection-bosse.git
-cd detection-bosse
+git clone https://github.com/louisvoz57700/car-dent-detector.git
+cd car-dent-detector
 
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
