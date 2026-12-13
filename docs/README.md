@@ -6,6 +6,7 @@
 | `evolution_score.svg` | Score chart, generated at the same time |
 | `notes_modeles.json` | Notes on each model, included in the history |
 | `banner.svg` | Banner of the main README |
+| `screenshots/` | Screenshots of the interface shown in the main README |
 
 To regenerate the history after a benchmark:
 

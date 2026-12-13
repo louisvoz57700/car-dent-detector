@@ -8,7 +8,7 @@
 
 Take a photo or a video of a door, a fender or a hood, and the model draws a box around each dent. If a small printed 30 mm tag is placed next to them, the app also gives the diameter of each dent in millimetres.
 
-[Progress](#progress) · [How it works](#how-it-works) · [Dataset](#dataset) · [Installation](#installation) · [Measuring a dent](#measuring-a-dent) · [Training your own model](#training-your-own-model) · [Repository layout](#repository-layout)
+[Screenshots](#screenshots) · [Progress](#progress) · [How it works](#how-it-works) · [Dataset](#dataset) · [Installation](#installation) · [Measuring a dent](#measuring-a-dent) · [Training your own model](#training-your-own-model) · [Repository layout](#repository-layout)
 
 ## What it does
 
@@ -22,6 +22,26 @@ Take a photo or a video of a door, a fender or a hood, and the model draws a box
 | **Benchmark** | Compares all models on the same photos, which are never used for training. |
 
 The app interface, the code comments and a few folder names are in French.
+
+## Screenshots
+
+**Photo analysis.** Each dent gets a box, a confidence score and a diameter in millimetres, calibrated here by the ArUco tag on the hood.
+
+![Photo analysis: two dents found on a hood, measured at 19.3 and 23 mm](docs/screenshots/photo-analysis.webp)
+
+**Model comparison.** Two models on the same photo. Green boxes are dents found by both, red ones by the second model only.
+
+![Model comparison: one model finds 2 dents, the other finds 5](docs/screenshots/model-comparison.webp)
+
+**Annotation studio.** Photos are sorted by origin and lighting. Boxes are drawn by hand, with SAM, or pre-filled by the detector.
+
+![Annotation studio: a door under a repair lamp, with one annotated dent](docs/screenshots/annotation-studio.webp)
+
+**Benchmark.** All models are scored on the same photos. Read this table with care: the first place of `NEW.pt` is biased, as explained in [Results](#results).
+
+![Benchmark: table of models sorted by F1 score](docs/screenshots/benchmark.webp)
+
+The photos shown are personal ones from the training set, so these screenshots illustrate the interface, not the accuracy of the models.
 
 ## Progress
 
@@ -181,7 +201,7 @@ The four corners of the tag are used to correct the perspective, then to convert
 
 ## Photos and data
 
-**No photo or video is published here.** The `.gitignore` blocks every image and video format, as well as the annotations, which contain the original file names. Each affected folder keeps a README describing what it should contain.
+**The dataset is not published here**: no photo, no video. The only images are the four [screenshots](#screenshots) of the interface. The `.gitignore` blocks all other images and videos, as well as the annotations, which contain the original file names. Each affected folder keeps a README describing what it should contain.
 
 Two external datasets were also converted to the project's format. They are described and credited in [dataset/README.md](dataset/README.md).
 

@@ -1,5 +1,6 @@
 # ─────────────────────────────────────────────────────────────
 # PHOTOS AND VIDEOS: never in the repository, whatever the folder
+# (except the interface screenshots, see below)
 # (the SVG files in docs/ and projection_motifs/ are drawings, so they stay)
 # ─────────────────────────────────────────────────────────────
 *.[jJ][pP][gG]
@@ -21,6 +22,9 @@
 *.[aA][vV][iI]
 *.[mM][kK][vV]
 *.[wW][eE][bB][mM]
+
+# Only exception: the screenshots of the interface shown in the README
+!/docs/screenshots/*.webp
 
 # ─────────────────────────────────────────────────────────────
 # DATA: only the README of each folder is published
