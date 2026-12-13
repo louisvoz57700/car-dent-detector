@@ -1,0 +1,83 @@
+{
+  "_aide": "Tes notes par modèle. 'note' : quelques mots (« ajout de la grêle », « imgsz 1280 »). 'photos' / 'bosses' : taille du dataset d'entraînement si l'export ne l'a pas enregistrée. 'masquer' : true pour retirer un modèle de la page. 'modele_actuel' : null = celui chargé par défaut par l'app. 'test_fige_le' : date du gel du test (AAAA-MM-JJ) ; avant, le test figé n'est pas comparable. 'score_biaise' : raison pour laquelle le score benchmark de ce modèle n'est pas fiable ; il est alors affiché avec ⚠️ et jamais mis en avant (null = pas de biais connu).",
+  "modele_actuel": null,
+  "test_fige_le": "2026-11-15",
+  "modeles": {
+    "11-11-26_00h32.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "17-11-26_16h00.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "26-tres-bon.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "7-11-26_23h13.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "7-11-26__15h00.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "7:11:26-20h30.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "8-11-26_20h04.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "NEW.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null,
+      "score_biaise": "environ 80 % des boîtes du benchmark ont été pré-remplies par l'IA du Studio avec ce modèle, puis validées. Il est donc noté en grande partie sur ses propres réponses. Les autres modèles sont jugés sur ces mêmes boîtes : leur classement reste indicatif."
+    },
+    "avant.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "best_2026-11-15_17h53.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "new_train.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "new_train_bon.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "new_train_v4_backup.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "tres_bon.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    },
+    "vraiment_bon.pt": {
+      "note": "",
+      "photos": null,
+      "bosses": null
+    }
+  }
+}

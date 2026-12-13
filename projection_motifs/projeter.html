@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projection motifs PDR</title>
+<style>
+  :root { --fg: #e2e8f0; --muted: #94a3b8; --panel: rgba(15, 23, 42, 0.92); --line: #334155; --accent: #38bdf8; --warn: #fbbf24; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; font-family: -apple-system, system-ui, sans-serif; }
+  body.show-cursor { cursor: default; }
+  #pattern, #cv { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #pattern { object-fit: fill; }
+  body.inverted #pattern { filter: invert(1); }
+  #help { position: fixed; left: 16px; bottom: 16px; background: var(--panel); color: var(--fg); padding: 14px 18px;
+          border-radius: 12px; font-size: 13px; line-height: 1.5; width: min(580px, calc(100vw - 68px));
+          max-height: calc(100vh - 64px); overflow: auto; border: 1px solid var(--line); }
+  #help .name { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  #desc { color: var(--muted); margin-bottom: 8px; }
+  .row { display: grid; grid-template-columns: 140px 1fr 76px 36px; align-items: center; gap: 8px; margin: 5px 0; }
+  .row.hidden { display: none; }
+  .row input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row input[type=number] { width: 100%; box-sizing: border-box; background: #0f172a; color: var(--fg); border: 1px solid #475569;
+                            border-radius: 6px; padding: 3px 6px; font: inherit; }
+  .row label.check { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+  .row label.check.inline { grid-column: auto; }
+  .unit { color: var(--muted); }
+  button { background: #1e293b; color: var(--fg); border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  #b-dir { padding: 2px 0; font-size: 15px; }
+  #info { margin: 8px 0; color: var(--muted); }
+  #info .warn { color: var(--warn); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .keys { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.8; }
+  kbd { background: #1e293b; border: 1px solid #475569; border-radius: 4px; padding: 0 5px; font-size: 11px; color: var(--fg); }
+  #toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--panel); color: var(--fg);
+           padding: 8px 16px; border-radius: 10px; font-size: 15px; font-weight: 700; display: none; border: 1px solid var(--line); }
+  body.hide-help #help { display: none; }
+</style>
+</head>
+<body>
+<img id="pattern" alt="">
+<canvas id="cv"></canvas>
+<div id="toast"></div>
+<div id="help">
+  <div class="name" id="name"></div>
+  <div id="desc"></div>
+
+  <div class="row" data-k="band"><span id="l-band">Largeur bande</span>
+    <input type="range" id="r-band" min="1" max="400" step="1"><input type="number" id="n-band" min="1" max="4000" step="1"><span class="unit">px</span></div>
+  <div class="row" data-k="gap"><span id="l-gap">Écart noir</span>
+    <input type="range" id="r-gap" min="0" max="400" step="1"><input type="number" id="n-gap" min="0" max="4000" step="1"><span class="unit">px</span></div>
+  <div class="row" data-k="soft"><span>Bords doux</span>
+    <input type="range" id="r-soft" min="0" max="50" step="1"><input type="number" id="n-soft" min="0" max="50" step="1"><span class="unit">%</span></div>
+  <div class="row" data-k="phase"><span>Phase</span>
+    <input type="range" id="r-phase" min="0" max="359" step="1"><input type="number" id="n-phase" min="0" max="359" step="1"><span class="unit">°</span></div>
+  <div class="row" data-k="angle"><span>Orientation</span>
+    <input type="range" id="r-angle" min="0" max="179" step="1"><input type="number" id="n-angle" min="0" max="179" step="1"><span class="unit">°</span></div>
+  <div class="row" data-k="scroll"><label class="check inline"><input type="checkbox" id="c-scroll"> Défilement (px/s)</label>
+    <input type="range" id="r-speed" min="0" max="600" step="1"><input type="number" id="n-speed" min="0" max="4000" step="1">
+    <button id="b-dir" title="Inverser le sens (R)">↓</button></div>
+  <div class="row" data-k="gamma"><label class="check"><input type="checkbox" id="c-gamma"> Pré-compensation gamma 2,2 (sinus fidèle après le projecteur)</label></div>
+
+  <div id="info"></div>
+  <div class="btns">
+    <button id="b-reset">Réinitialiser ce motif</button>
+    <button id="b-png">Télécharger en PNG (résolution écran)</button>
+  </div>
+
+  <div class="keys">
+    <kbd>←</kbd> <kbd>→</kbd> motif &nbsp; <kbd>0</kbd>…<kbd>9</kbd> aller au motif &nbsp; <kbd>F</kbd> plein écran &nbsp; <kbd>H</kbd> masquer &nbsp; <kbd>I</kbd> inverser<br>
+    <kbd>↑</kbd> <kbd>↓</kbd> largeur ±1 px (<kbd>⇧</kbd> ±10) &nbsp; <kbd>⌥</kbd>+<kbd>↑</kbd> <kbd>↓</kbd> écart (franges : phase ±90°) &nbsp; <kbd>O</kbd> orientation<br>
+    <kbd>D</kbd> défilement marche/arrêt &nbsp; <kbd>R</kbd> sens &nbsp; <kbd>⌥</kbd>+<kbd>←</kbd> <kbd>→</kbd> vitesse &nbsp; <kbd>G</kbd> gamma &nbsp; <kbd>⌫</kbd> réinitialiser<br>
+    <kbd>P</kbd> / <kbd>V</kbd> séquence 4 phases (franges horiz. / vert.) — <span id="dwell">1,5</span> s par phase (<kbd>+</kbd>/<kbd>-</kbd>)
+  </div>
+</div>
+<script>
+  // ── Motifs ────────────────────────────────────────────────────────────────
+  // Toutes les tailles sont en PIXELS RÉELS de l'écran/projecteur (canvas à la résolution native).
+  const PRESETS = [
+    { id: 'mire', type: 'svg', file: '00_mire_reglage.svg', name: 'Mire de réglage', desc: 'Mise au point et cadrage du projecteur : cadre et cercles nets, cercles ronds.' },
+    { id: 'pdr3', type: 'bands', name: 'PDR — 3 bandes larges', desc: "Le plus proche d'une lampe PDR : à utiliser pour la détection par l'IA (domaine d'entraînement).", band: 198, gap: 162, soft: 18 },
+    { id: 'pdr5', type: 'bands', name: 'PDR — 5 bandes', desc: 'Bandes à bords doux, plus serrées : bon compromis IA / visibilité des petites bosses.', band: 119, gap: 97, soft: 18 },
+    { id: 'pdr8', type: 'bands', name: 'PDR — 8 bandes', desc: 'Bandes serrées : petites bosses et grêle.', band: 68, gap: 67, soft: 18 },
+    { id: 'pdrjb', type: 'bands', name: 'PDR — jaune / blanc', desc: 'Alternance chaud/froid comme certaines lampes : aide à suivre une même bande déformée.', band: 90, gap: 90, soft: 18, alt: true },
+    { id: 'rayL', type: 'bands', name: 'Rayures nettes larges', desc: 'Bords francs : la déformation du bord trahit la bosse.', band: 60, gap: 60, soft: 0 },
+    { id: 'rayM', type: 'bands', name: 'Rayures nettes moyennes', desc: 'Plus sensible, demande une tôle bien nette dans le reflet.', band: 30, gap: 30, soft: 0 },
+    { id: 'rayF', type: 'bands', name: 'Rayures fines', desc: 'Très sensible aux petites bosses ; peut créer du moiré à distance.', band: 15, gap: 15, soft: 0 },
+    { id: 'rayV', type: 'bands', name: 'Rayures verticales', desc: 'Révèle les bosses allongées horizontalement (perpendiculaires aux lignes).', band: 30, gap: 30, soft: 0, angle: 90 },
+    { id: 'ray45', type: 'bands', name: 'Rayures à 45°', desc: 'Compromis : sensible aux deux directions.', band: 30, gap: 30, soft: 0, angle: 45 },
+    { id: 'damier', type: 'checker', name: 'Damier', desc: 'Déformation visible dans les deux directions à la fois.', band: 60 },
+    { id: 'grille', type: 'grid', name: 'Grille', desc: 'Lignes fines dans les deux directions : forme de la bosse.', band: 6, gap: 54 },
+    { id: 'frH', type: 'fringes', name: 'Franges sinusoïdales horizontales', desc: 'Touche P : séquence 4 phases (0/90/180/270°) pour la carte de pente. En défilement : décalage de phase continu.', band: 96 },
+    { id: 'frV', type: 'fringes', name: 'Franges sinusoïdales verticales', desc: "Touche V : séquence 4 phases pour la pente dans l'autre direction.", band: 96, angle: 90 },
+  ];
+  const COMMON = { band: 30, gap: 30, soft: 0, angle: 0, alt: false, phase: 0, gamma: true, scroll: false, speed: 60, dir: 1 };
+  const LIMITS = { band: [1, 4000], gap: [0, 4000], soft: [0, 50], speed: [0, 4000] };
+  const ROWS = {
+    bands: ['band', 'gap', 'soft', 'angle', 'scroll'],
+    checker: ['band', 'angle', 'scroll'],
+    grid: ['band', 'gap', 'angle', 'scroll'],
+    fringes: ['band', 'phase', 'angle', 'gamma', 'scroll'],
+    svg: [],
+  };
+  const LABELS = {
+    bands: { band: 'Largeur bande', gap: 'Écart noir' },
+    checker: { band: 'Taille des cases' },
+    grid: { band: 'Épaisseur lignes', gap: 'Espace entre lignes' },
+    fringes: { band: 'Période' },
+  };
+  const SPEEDS = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720, 960, 1440, 1920];
+  const IDX_FR_H = PRESETS.findIndex(p => p.id === 'frH');
+  const IDX_FR_V = PRESETS.findIndex(p => p.id === 'frV');
+
+  // ── Réglages mémorisés (par motif) ────────────────────────────────────────
+  const STORE_KEY = 'projeter-motifs-v2';
+  let store = { overrides: {}, dwell: 1500, idx: 1 };
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (s && typeof s === 'object') store = { ...store, ...s, overrides: (s.overrides && typeof s.overrides === 'object') ? s.overrides : {} };
+  } catch (e) { /* stockage indisponible : réglages par défaut */ }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* ignoré */ } }
+
+  const $ = (id) => document.getElementById(id);
+  const img = $('pattern'), cv = $('cv'), ctx = cv.getContext('2d');
+  let idx = Number.isInteger(store.idx) && store.idx >= 0 && store.idx < PRESETS.length ? store.idx : 1;
+  let W = 0, H = 0, cx = 0, cy = 0, dpr = 1;
+  let tileKey = null, pattern = null, tileLen = 1, offset = 0;
+  let raf = null, lastT = null, cursorTimer = null;
+  let seqActive = false, seqTimeouts = [], tempPhase = null, blank = false;
+
+  function params() {
+    const p = PRESETS[idx];
+    return { ...COMMON, ...p, ...(store.overrides[p.id] || {}) };
+  }
+  function clampParam(p, k, v) {
+    if (typeof v === 'boolean') return v;
+    if (!Number.isFinite(v)) return p[k];
+    if (k === 'dir') return v < 0 ? -1 : 1;
+    if (k === 'angle') return ((Math.round(v) % 180) + 180) % 180;
+    if (k === 'phase') return ((Math.round(v) % 360) + 360) % 360;
+    let [lo, hi] = LIMITS[k];
+    if (k === 'band' && p.type === 'fringes') lo = 4;
+    return Math.min(hi, Math.max(lo, Math.round(v)));
+  }
+  function setParam(k, v) {
+    const p = params();
+    const id = PRESETS[idx].id;
+    const val = clampParam(p, k, v);
+    (store.overrides[id] = store.overrides[id] || {})[k] = val;
+    save();
+    return val;
+  }
+
+  // ── Rendu canvas ──────────────────────────────────────────────────────────
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    W = Math.round(window.innerWidth * dpr);
+    H = Math.round(window.innerHeight * dpr);
+    cv.width = W; cv.height = H;
+    cx = Math.round(W / 2); cy = Math.round(H / 2);
+    tileKey = null;
+    draw(); updateInfo();
+  }
+
+  // Une « tuile » = une période du motif ; le navigateur la répète sur tout l'écran.
+  function buildTile(p) {
+    const inv = document.body.classList.contains('inverted');
+    const ph = tempPhase !== null ? tempPhase : p.phase;
+    const key = JSON.stringify([p.type, p.band, p.gap, p.soft, p.alt, ph, p.gamma, inv]);
+    if (key === tileKey && pattern) return;
+    tileKey = key;
+    const t = document.createElement('canvas');
+    const tc = t.getContext('2d');
+    const fg = inv ? '#000' : '#fff', bg = inv ? '#fff' : '#000';
+    if (p.type === 'bands' || p.type === 'fringes') {
+      const P = p.type === 'bands' ? p.band + p.gap : p.band;
+      const n = p.type === 'bands' && p.alt ? 2 * P : P;
+      t.width = 1; t.height = n;
+      const im = tc.createImageData(1, n);
+      for (let y = 0; y < n; y++) {
+        let r, g, b;
+        if (p.type === 'bands') {
+          const u = (y % P) + 0.5;               // centre du pixel dans la période
+          let a = 0;
+          if (u < p.band) {
+            const s = p.soft / 100 * p.band;     // largeur de la rampe de chaque côté
+            a = s > 0 ? Math.min(1, u / s, (p.band - u) / s) : 1;
+          }
+          const yellow = p.alt && y >= P;        // 1 bande sur 2 en jaune #ffc864
+          r = 255 * a; g = (yellow ? 200 : 255) * a; b = (yellow ? 100 : 255) * a;
+        } else {
+          let I = 0.5 + 0.5 * Math.cos(2 * Math.PI * y / P + ph * Math.PI / 180);
+          if (p.gamma) I = Math.pow(I, 1 / 2.2);
+          r = g = b = 255 * I;
+        }
+        const o = y * 4;
+        im.data[o] = inv ? 255 - Math.round(r) : Math.round(r);
+        im.data[o + 1] = inv ? 255 - Math.round(g) : Math.round(g);
+        im.data[o + 2] = inv ? 255 - Math.round(b) : Math.round(b);
+        im.data[o + 3] = 255;
+      }
+      tc.putImageData(im, 0, 0);
+      tileLen = n;
+    } else if (p.type === 'checker') {
+      const s = p.band;
+      t.width = t.height = 2 * s;
+      tc.fillStyle = bg; tc.fillRect(0, 0, 2 * s, 2 * s);
+      tc.fillStyle = fg; tc.fillRect(0, 0, s, s); tc.fillRect(s, s, s, s);
+      tileLen = 2 * s;
+    } else if (p.type === 'grid') {
+      const g = p.band + p.gap;
+      t.width = t.height = g;
+      tc.fillStyle = bg; tc.fillRect(0, 0, g, g);
+      tc.fillStyle = fg; tc.fillRect(0, 0, g, p.band); tc.fillRect(0, 0, p.band, g);
+      tileLen = g;
+    }
+    pattern = ctx.createPattern(t, 'repeat');
+  }
+
+  function draw() {
+    const p = params();
+    if (p.type === 'svg' || !W) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (blank) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); return; }
+    buildTile(p);
+    const axis = p.angle % 90 === 0;
+    const r = p.angle * Math.PI / 180;
+    let c = Math.cos(r), s = Math.sin(r);
+    if (axis) { c = Math.round(c); s = Math.round(s); }   // rotation exacte → bords au pixel près
+    const off = axis ? Math.round(offset) : offset;
+    // centre écran → rotation → décalage perpendiculaire aux bandes (défilement)
+    pattern.setTransform(new DOMMatrix([c, s, -s, c, cx - s * off, cy + c * off]));
+    ctx.imageSmoothingEnabled = !axis;                    // anticrénelage seulement pour les angles obliques
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function loop(t) {
+    const p = params();
+    if (!p.scroll || p.type === 'svg' || seqActive) { raf = null; lastT = null; return; }
+    if (lastT !== null) {
+      const dt = Math.min(0.1, (t - lastT) / 1000);
+      offset += p.dir * p.speed * dt;
+      if (tileLen > 0) offset = ((offset % tileLen) + tileLen) % tileLen;
+    }
+    lastT = t;
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+  function syncLoop() {
+    const p = params();
+    const want = p.scroll && p.speed > 0 && p.type !== 'svg' && !seqActive;
+    if (want && !raf) { lastT = null; raf = requestAnimationFrame(loop); }
+    if (!want && raf) { cancelAnimationFrame(raf); raf = null; lastT = null; }
+  }
+
+  // ── Interface ─────────────────────────────────────────────────────────────
+  function arrowFor(p) {
+    const r = p.angle * Math.PI / 180;
+    const vx = -Math.sin(r) * p.dir, vy = Math.cos(r) * p.dir;   // sens de déplacement à l'écran
+    const a = Math.round(Math.atan2(vy, vx) / (Math.PI / 4));
+    return ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][((a % 8) + 8) % 8];
+  }
+  const fmt = (x, d = 1) => x.toLocaleString('fr-FR', { maximumFractionDigits: d });
+
+  function updateInfo() {
+    const p = params();
+    const el = $('info');
+    const scr = `écran ${W}×${H} px réels` + (dpr !== 1 ? ` (1 px CSS = ${fmt(dpr, 2)} px écran)` : '');
+    if (p.type === 'svg') { el.textContent = `Motif fixe (SVG étiré sur l'écran) • ${scr}`; return; }
+    const r = p.angle * Math.PI / 180;
+    const extent = Math.abs(W * Math.sin(r)) + Math.abs(H * Math.cos(r));
+    let period, txt;
+    if (p.type === 'bands') {
+      period = p.band + p.gap;
+      txt = `Bande ${p.band} px + écart ${p.gap} px = période ${period} px → ≈ ${fmt(extent / period)} bandes à l'écran`;
+    } else if (p.type === 'checker') {
+      period = 2 * p.band;
+      txt = `Cases de ${p.band} px`;
+    } else if (p.type === 'grid') {
+      period = p.band + p.gap;
+      txt = `Lignes de ${p.band} px tous les ${period} px`;
+    } else {
+      period = p.band;
+      txt = `Période ${period} px → ≈ ${fmt(extent / period)} franges • phase ${p.phase}°` + (p.gamma ? ' • gamma compensé' : '');
+    }
+    let html = `${txt} • ${scr}`;
+    if (p.scroll && p.speed > 0) {
+      html += `<br>Défilement ${p.speed} px/s ${arrowFor(p)} — une période toutes les ${fmt(period / p.speed, 2)} s`;
+      if (p.speed / 30 > period / 4) html += ` <span class="warn">⚠ trop rapide pour filmer à 30 i/s (moins de 4 images par période)</span>`;
+    } else if (p.scroll) {
+      html += '<br>Défilement activé mais vitesse 0 px/s';
+    }
+    el.innerHTML = html;   // uniquement des nombres et des libellés fixes
+  }
+
+  function refreshUI() {
+    const p = params();
+    $('name').textContent = `${idx} / ${PRESETS.length - 1} — ${p.name}`;
+    $('desc').textContent = p.desc;
+    const rows = ROWS[p.type] || [];
+    document.querySelectorAll('.row[data-k]').forEach(row => row.classList.toggle('hidden', !rows.includes(row.dataset.k)));
+    const L = LABELS[p.type] || {};
+    $('l-band').textContent = L.band || 'Largeur';
+    $('l-gap').textContent = L.gap || 'Écart';
+    $('r-band').min = $('n-band').min = p.type === 'fringes' ? 4 : 1;
+    for (const k of ['band', 'gap', 'soft', 'angle', 'phase', 'speed']) {
+      $('r-' + k).value = p[k];
+      if (document.activeElement !== $('n-' + k)) $('n-' + k).value = p[k];
+    }
+    $('c-scroll').checked = p.scroll;
+    $('c-gamma').checked = p.gamma;
+    $('b-dir').textContent = arrowFor(p);
+    $('b-png').disabled = p.type === 'svg';
+    $('dwell').textContent = fmt(store.dwell / 1000, 2);
+    updateInfo();
+  }
+
+  function show(i) {
+    idx = (i + PRESETS.length) % PRESETS.length;
+    store.idx = idx; save();
+    const p = params();
+    const isSvg = p.type === 'svg';
+    img.style.display = isSvg ? 'block' : 'none';
+    cv.style.display = isSvg ? 'none' : 'block';
+    if (isSvg) img.src = p.file;
+    offset = 0; tileKey = null;
+    refreshUI(); draw(); syncLoop();
+  }
+
+  function toast(msg, ms = 1200) {
+    const t = $('toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms);
+  }
+
+  const PARAM_NAMES = { soft: ['Bords doux', '%'], angle: ['Orientation', '°'], phase: ['Phase', '°'], speed: ['Vitesse', 'px/s'] };
+  function change(k, v, withToast = true) {
+    stopSeq(true);
+    const val = setParam(k, v);
+    refreshUI(); draw(); syncLoop();
+    if (withToast) {
+      const L = LABELS[params().type] || {};
+      const [label, unit] = k === 'band' ? [L.band || 'Largeur', 'px'] : k === 'gap' ? [L.gap || 'Écart', 'px'] : PARAM_NAMES[k] || [k, ''];
+      toast(`${label} : ${val} ${unit}`);
+    }
+  }
+
+  // Curseurs + champs numériques
+  for (const k of ['band', 'gap', 'soft', 'angle', 'phase', 'speed']) {
+    const r = $('r-' + k), n = $('n-' + k);
+    r.addEventListener('input', () => change(k, Number(r.value), false));
+    r.addEventListener('change', () => r.blur());
+    n.addEventListener('change', () => change(k, Number(n.value), false));
+  }
+  $('c-scroll').addEventListener('change', (e) => { change('scroll', e.target.checked, false); e.target.blur(); });
+  $('c-gamma').addEventListener('change', (e) => { change('gamma', e.target.checked, false); e.target.blur(); });
+  $('b-dir').addEventListener('click', (e) => { change('dir', -params().dir, false); e.currentTarget.blur(); });
+  $('b-reset').addEventListener('click', (e) => { resetPreset(); e.currentTarget.blur(); });
+  $('b-png').addEventListener('click', (e) => { exportPng(); e.currentTarget.blur(); });
+
+  function resetPreset() {
+    stopSeq(true);
+    delete store.overrides[PRESETS[idx].id];
+    save();
+    offset = 0; tileKey = null;
+    refreshUI(); draw(); syncLoop();
+    toast('Motif réinitialisé');
+  }
+
+  function exportPng() {
+    const p = params();
+    if (p.type === 'svg') return;
+    draw();
+    const tag = p.type === 'fringes' ? `p${p.band}_ph${p.phase}` : p.type === 'checker' ? `c${p.band}` : `b${p.band}_e${p.gap}` + (p.soft ? `_d${p.soft}` : '');
+    cv.toBlob((blob) => {
+      if (!blob) { toast('Export impossible'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${p.id}_${tag}_a${p.angle}_${W}x${H}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, 'image/png');
+  }
+
+  // ── Séquence 4 phases (franges) ───────────────────────────────────────────
+  function stopSeq(silent) {
+    if (!seqActive) return;
+    seqTimeouts.forEach(clearTimeout); seqTimeouts = [];
+    seqActive = false; blank = false; tempPhase = null; tileKey = null;
+    if (!silent) toast('Séquence arrêtée');
+    draw(); syncLoop();
+  }
+  function runSeq(presetIdx) {
+    stopSeq(true);
+    show(presetIdx);
+    seqActive = true; syncLoop();              // défilement suspendu pendant la séquence
+    document.body.classList.add('hide-help');
+    offset = 0;
+    blank = true; draw();                      // 1 s de noir pour repérer le début dans la vidéo
+    const base = params().phase, d = store.dwell;
+    const setPhase = (k) => { blank = false; tempPhase = (base + 90 * k) % 360; tileKey = null; draw(); };
+    for (let k = 0; k < 4; k++) seqTimeouts.push(setTimeout(() => setPhase(k), 1000 + k * d));
+    seqTimeouts.push(setTimeout(() => {
+      seqTimeouts = []; seqActive = false; tempPhase = null; tileKey = null;
+      draw(); syncLoop(); toast('Séquence terminée');
+    }, 1000 + 4 * d));
+  }
+
+  // ── Clavier ───────────────────────────────────────────────────────────────
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey) return;                         // laisse ⌘R, ⌘⇧F… au navigateur
+    if (e.target.matches && e.target.matches('input[type=number]')) {
+      if (e.key === 'Enter' || e.key === 'Escape') e.target.blur();
+      return;
+    }
+    const p = params();
+    const k = e.key.toLowerCase();
+    const step = e.shiftKey ? 10 : 1;
+    const digit = /^(Digit|Numpad)(\d)$/.exec(e.code);          // marche aussi en AZERTY sans Maj
+    let handled = true;
+
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (p.type === 'svg') { handled = false; }
+      else {
+        const sgn = e.key === 'ArrowUp' ? 1 : -1;
+        if (e.altKey) {
+          if (p.type === 'fringes') change('phase', p.phase + sgn * (e.shiftKey ? 15 : 90));
+          else if (p.type === 'bands' || p.type === 'grid') change('gap', p.gap + sgn * step);
+        } else change('band', p.band + sgn * step);
+      }
+    }
+    else if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      const next = e.key === 'ArrowRight' ? SPEEDS.find(s => s > p.speed) : [...SPEEDS].reverse().find(s => s < p.speed);
+      if (next !== undefined) change('speed', next);
+      if (!p.scroll && next) { change('scroll', true, false); }
+    }
+    else if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { stopSeq(); show(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { stopSeq(); show(idx - 1); }
+    else if (digit) { stopSeq(); show(parseInt(digit[2], 10)); }
+    else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+    else if (k === 'h') document.body.classList.toggle('hide-help');
+    else if (k === 'i') {
+      document.body.classList.toggle('inverted'); tileKey = null; draw();
+      toast(document.body.classList.contains('inverted') ? 'Inversé' : 'Normal');
+    }
+    else if (k === 'p') runSeq(IDX_FR_H);
+    else if (k === 'v') runSeq(IDX_FR_V);
+    else if (k === 'd' && p.type !== 'svg') { change('scroll', !p.scroll, false); toast(!p.scroll ? `Défilement ${p.speed} px/s ${arrowFor(p)}` : 'Défilement arrêté'); }
+    else if (k === 'r' && p.type !== 'svg') { change('dir', -p.dir, false); toast(`Sens ${arrowFor(params())}`); }
+    else if (k === 'o' && p.type !== 'svg') {
+      const cycle = [0, 90, 45, 135];
+      const i = cycle.indexOf(p.angle);
+      change('angle', cycle[(i + 1) % cycle.length]);
+    }
+    else if (k === 'g' && p.type === 'fringes') { change('gamma', !p.gamma, false); toast(!p.gamma ? 'Gamma compensé' : 'Gamma brut'); }
+    else if (e.key === 'Backspace' || e.key === 'Delete') resetPreset();
+    else if (k === '+' || k === '=') { store.dwell = Math.min(5000, store.dwell + 250); save(); refreshUI(); toast(`Durée par phase : ${fmt(store.dwell / 1000, 2)} s`); }
+    else if (k === '-') { store.dwell = Math.max(250, store.dwell - 250); save(); refreshUI(); toast(`Durée par phase : ${fmt(store.dwell / 1000, 2)} s`); }
+    else handled = false;
+
+    if (handled) e.preventDefault();
+  });
+
+  // Curseur visible seulement quand on bouge la souris (et toujours au-dessus du panneau)
+  document.addEventListener('mousemove', (e) => {
+    document.body.classList.add('show-cursor');
+    clearTimeout(cursorTimer);
+    if (e.target.closest && e.target.closest('#help')) return;
+    cursorTimer = setTimeout(() => document.body.classList.remove('show-cursor'), 1500);
+  });
+  window.addEventListener('resize', resize);
+  resize();
+  show(idx);
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Suivi des bosses avec compensation du mouvement caméra (BoT-SORT + GMC)
+# Même seuils que dent_tracker.yaml (ByteTrack), plus la compensation globale du mouvement :
+# quand on filme à la main en se déplaçant le long de la carrosserie, la prédiction de position
+# de chaque bosse est corrigée du déplacement de la caméra → beaucoup moins de changements d'ID.
+tracker_type: botsort
+track_high_thresh: 0.16
+track_low_thresh: 0.06
+new_track_thresh: 0.16
+track_buffer: 45
+match_thresh: 0.70
+fuse_score: True
+gmc_method: sparseOptFlow   # compensation du mouvement caméra (flux optique)
+proximity_thresh: 0.5
+appearance_thresh: 0.8
+with_reid: False
+model: auto

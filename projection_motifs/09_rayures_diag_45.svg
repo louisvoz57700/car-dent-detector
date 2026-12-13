@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+<defs><pattern id="p" width="3840" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45 960.0 540.0)"><rect width="3840" height="30.0" fill="#fff"/></pattern></defs>
+<rect width="1920" height="1080" fill="#000"/>
+<rect x="-1920" y="-1080" width="5760" height="3240" fill="url(#p)"/>
+</svg>

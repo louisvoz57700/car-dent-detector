@@ -1,0 +1,97 @@
+# ─────────────────────────────────────────────────────────────
+# PHOTOS ET VIDÉOS : jamais dans le dépôt, quel que soit le dossier
+# (les SVG de docs/ et projection_motifs/ sont des dessins : ils restent)
+# ─────────────────────────────────────────────────────────────
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[jJ][fF][iI][fF]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[aA][vV][iI][fF]
+*.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+*.[bB][mM][pP]
+*.[gG][iI][fF]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[dD][nN][gG]
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[mM]4[vV]
+*.[aA][vV][iI]
+*.[mM][kK][vV]
+*.[wW][eE][bB][mM]
+
+# ─────────────────────────────────────────────────────────────
+# DONNÉES : seul le README de chaque dossier est publié
+# (annotations et métadonnées contiennent les noms des photos)
+# ─────────────────────────────────────────────────────────────
+/dataset/*
+!/dataset/README.md
+
+/jeux_de_test/*
+!/jeux_de_test/README.md
+
+/samples/*
+!/samples/README.md
+
+/backend/storage/*
+!/backend/storage/README.md
+
+# Dossiers personnels
+/_archive/
+/a_trier/
+/docs/PROMPT_HOMELAB.md
+
+# ─────────────────────────────────────────────────────────────
+# MODÈLES : trop lourds pour git
+# ─────────────────────────────────────────────────────────────
+*.pt
+*.pth
+*.onnx
+*.engine
+*.torchscript
+*.mlpackage/
+*.mlmodel
+
+# Archives et sorties d'entraînement
+*.zip
+*.tar
+*.tar.gz
+*.7z
+/runs/
+*.cache
+.tmp.drive*
+
+# ─────────────────────────────────────────────────────────────
+# SECRETS
+# ─────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+token*.json
+
+# ─────────────────────────────────────────────────────────────
+# PYTHON, ÉDITEURS, SYSTÈME
+# ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+
+.vscode/
+.idea/
+.claude/
+skills-lock.json
+
+.DS_Store
+._*
+.nosync
+.metadata_never_index
+*.log

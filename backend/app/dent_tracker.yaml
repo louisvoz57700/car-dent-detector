@@ -1,0 +1,8 @@
+# Configuration ByteTrack calibrée pour le suivi de bosses de carrosserie (DentContext AI)
+tracker_type: bytetrack
+track_high_thresh: 0.16 # Seuil de détection haute confiance pour association
+track_low_thresh: 0.06  # Seuil de détection basse confiance pour deuxième passe ByteTrack
+new_track_thresh: 0.16  # Seuil minimal pour initier un nouvel identifiant de bosse
+track_buffer: 45        # Nombre de frames conservées pour un suivi fluide même lors d'occlusions/reflets (1.5s à 30fps)
+match_thresh: 0.70      # Seuil de similarité d'association IoU
+fuse_score: True        # Fusionne le score de détection avec le mouvement
