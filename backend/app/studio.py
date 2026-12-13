@@ -2859,10 +2859,6 @@ def get_dataset_stats():
             except Exception:
                 pass
 
-
-        if cnt > 10:
-            heavy_images.append({"filename": img_p.name, "count": cnt})
-
     total_boxes = sum(counts_per_image)
     annotated_photos = sum(1 for c in counts_per_image if c > 0)
     empty_photos = total_images - annotated_photos
@@ -2893,9 +2889,7 @@ def get_dataset_stats():
     sizes_pct = {k: round(v / total_area_boxes * 100, 1) for k, v in sizes_hist.items()}
     dist_pct = {k: round(v / max(1, total_images) * 100, 1) for k, v in distribution_hist.items()}
 
-    # Bosses filtrées pour entraînement standard (<= 10 bosses) vs grêle (> 10)
-    standard_boxes = sum(c for c in counts_per_image if c <= 10)
-    standard_photos = sum(1 for c in counts_per_image if 0 < c <= 10)
+    # Photos denses (> 10 bosses) : simple statistique, l'export les garde dans l'entraînement
     heavy_boxes = sum(c for c in counts_per_image if c > 10)
     heavy_photos = len(heavy_images)
 
@@ -2931,9 +2925,9 @@ def get_dataset_stats():
 
     if heavy_photos > 0:
         recommendations.append({
-            "status": "success",
-            "title": f"Isolation grêle active ({heavy_photos} photos isolées)",
-            "desc": f"{heavy_photos} photos comptent plus de 10 bosses ({heavy_boxes} bosses au total). L'exportateur Colab les isole automatiquement pour préserver l'efficacité du détecteur."
+            "status": "info",
+            "title": f"{heavy_photos} photos avec plus de 10 bosses",
+            "desc": f"Elles totalisent {heavy_boxes} bosses. L'export Colab les garde dans l'entraînement, sauf si leur source est désactivée ou si la photo est écartée."
         })
 
     return {
@@ -2946,8 +2940,6 @@ def get_dataset_stats():
             "mean_total": round(total_boxes / max(1, total_images), 2) if total_images else 0,
             "median_annotated": float(median_val),
             "max_boxes_on_one_photo": int(max_val),
-            "standard_train_boxes": standard_boxes,
-            "standard_train_photos": standard_photos,
             "heavy_hail_boxes": heavy_boxes,
             "heavy_hail_photos": heavy_photos,
             "background_ratio_pct": bg_ratio

@@ -26,7 +26,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 from train_yolo import polygon_to_bbox_str
 
 # Configuration Tâche 1 & Tâche 2
-MAX_BOSSES_PAR_PHOTO = 15  # Seuil fixé à 15 : exclut les photos à forte densité (> 15) et la grêle de la validation principale pour ne pas plomber les métriques
+MAX_BOSSES_PAR_PHOTO = 15  # Au-delà, la photo est classée « dense » dans le rapport ; elle reste dans l'entraînement
 METADATA_ECLAIRAGE_FILE = ROOT_DIR / "dataset" / "metadata_eclairage.json"
 EVAL_DIR = ROOT_DIR / "jeux_de_test"            # jeux de test / validation générés + benchmark perso
 EXPORT_DIR = ROOT_DIR / "dataset" / "export_colab"  # sorties de l'export (zip, photos denses exclues)
@@ -323,11 +323,10 @@ def create_colab_package(
     Génère l'archive dataset_colab.zip et configure les sous-ensembles :
     1. Filtrage optionnel par source ('mes_photos', 'internet', 'zenodo', 'hail') et exclusions ciblées
     2. Audit et stratification en mémoire vive
-    3. Exclusion stricte des photos > MAX_BOSSES_PAR_PHOTO vers exclues_beaucoup_de_bosses/
+    3. Copie de consultation des photos > MAX_BOSSES_PAR_PHOTO dans exclues_beaucoup_de_bosses/ (elles restent dans le Train)
     4. Génération du rapport_exclusions.txt
-    5. Découpage train/val 80/20 sur les photos conservées
-    6. Génération des sous-ensembles de validation 'dataset_avec_lampe' et 'dataset_sans_lampe'
-    7. Injection directe dans le ZIP en flux rapide
+    5. Répartition : toutes les photos en Train, le benchmark (jeux_de_test/dataset_benchmark) en Validation
+    6. Injection directe dans le ZIP en flux rapide
     """
     if on_progress:
         on_progress("audit", 10.0, "Audit & stratification du dataset en mémoire...", {})

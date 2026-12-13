@@ -1611,26 +1611,6 @@
             border: 1px solid rgba(56, 189, 248, 0.3);
         }
 
-        .dent-heavy-warning {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(185, 28, 28, 0.12));
-            border: 1px solid rgba(239, 68, 68, 0.55);
-            color: #fca5a5;
-            padding: 6px 9px;
-            border-radius: 6px;
-            font-size: 0.72rem;
-            line-height: 1.35;
-            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
-            animation: pulse-warn 2.2s infinite ease-in-out;
-        }
-
-        @keyframes pulse-warn {
-            0%, 100% { border-color: rgba(239, 68, 68, 0.55); box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
-            50% { border-color: rgba(239, 68, 68, 0.9); box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
-        }
-
         /* Carte Éclairage dans Sidebar Droite */
         .sidebar-lighting-card {
             padding: 9px 12px;
@@ -2881,10 +2861,6 @@
                     </div>
                     <button onclick="clearCurrentPolygons()" style="background: transparent; border: none; color: var(--coral); cursor: pointer; font-size: 0.74rem; font-weight: 700;">Tout effacer</button>
                 </div>
-                <!-- Badge d'avertissement quand le nombre de bosses > 10 -->
-                <div id="dent-count-warning-badge" class="dent-heavy-warning" style="display: none;">
-                    ⚠️ <span id="warning-bosses-count-text">0 bosse</span> — <b>exclue de l'entraînement Colab</b> (&gt; 10)
-                </div>
             </div>
 
             <div class="roi-list" id="roi-list"></div>
@@ -3298,7 +3274,7 @@
                     <div class="kpi-glow" style="background: #a855f7;"></div>
                     <div class="kpi-label">Total Bosses Annotées</div>
                     <div class="kpi-num" id="stat-kpi-total-boxes" style="color: #c084fc;">-</div>
-                    <div class="kpi-sub" id="stat-kpi-boxes-sub">dont 543 train standard</div>
+                    <div class="kpi-sub" id="stat-kpi-boxes-sub">—</div>
                 </div>
                 <div class="stats-kpi-card">
                     <div class="kpi-glow" style="background: #38bdf8;"></div>
@@ -4148,23 +4124,10 @@
             }
         }
 
-        function updateDentCountAndWarning() {
+        function updateDentCount() {
             const n = currentPolygons ? currentPolygons.length : 0;
             const countBadge = document.getElementById('header-bosses-count-badge');
             if (countBadge) countBadge.textContent = n;
-
-            const warnBadge = document.getElementById('dent-count-warning-badge');
-            const warnText = document.getElementById('warning-bosses-count-text');
-            const isHail = currentLoadedFilename && (sourceMap[currentLoadedFilename] === 'Grêle (Hail)' || images[currentIndex]?.source === 'Grêle (Hail)');
-            const maxAllowed = isHail ? 80 : 10;
-            if (warnBadge) {
-                if (n > maxAllowed) {
-                    warnBadge.style.display = 'flex';
-                    if (warnText) warnText.textContent = `${n} bosses`;
-                } else {
-                    warnBadge.style.display = 'none';
-                }
-            }
         }
 
         // =========================================================================
@@ -5285,9 +5248,7 @@
                         <div class="boxes" style="display: flex; gap: 5px; align-items: center; overflow: hidden; white-space: nowrap;">
                             ${isNewBadge}
                             ${sourceBadge}
-                            ${(item.source === 'Grêle (Hail)' ? item.box_count > 80 : item.box_count > 10)
-                                ? `<span style="font-size: 0.65rem; padding: 1px 5px; border-radius: 4px; background: rgba(239, 68, 68, 0.25); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; font-weight: 700;" title="Sera exclue de l'entraînement">⚠️ (${item.box_count})</span>` 
-                                : (item.box_count > 0 ? `<span class="badge-annotated">✓ ${item.box_count}</span>` : `<span style="color: #64748b;">0 bosse</span>`)}
+                            ${item.box_count > 0 ? `<span class="badge-annotated">✓ ${item.box_count}</span>` : `<span style="color: #64748b;">0 bosse</span>`}
                             ${(item.lighting === 'Jour' || lightingMap[item.filename] === 'Jour') ? `<span style="font-size: 0.65rem; padding: 1px 4px; border-radius: 4px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; font-weight: 600;">☀️ Jour</span>` : ((item.lighting === 'Lampe PDR' || lightingMap[item.filename] === 'Lampe PDR') ? `<span style="font-size: 0.65rem; padding: 1px 4px; border-radius: 4px; background: rgba(14, 165, 233, 0.2); border: 1px solid rgba(14, 165, 233, 0.35); color: #38bdf8; font-weight: 600;">💡 Lampe</span>` : '')}
                             ${dateBadge}
                             ${defectBadges}
@@ -5482,7 +5443,7 @@
 
             const currentSrc = item.source || sourceMap[item.filename] || 'Internet';
             updateSourceUI(currentSrc);
-            updateDentCountAndWarning();
+            updateDentCount();
 
             // 5. Mise à jour de l'UI de navigation & sidebar (par data-filename) avec suivi automatique du scroll
             let activeItemEl = null;
@@ -7326,7 +7287,7 @@
         }
 
         function renderRoiList() {
-            updateDentCountAndWarning();
+            updateDentCount();
             updateReviewCard();
             const list = document.getElementById('roi-list');
             if (!currentPolygons.length) {
@@ -9143,7 +9104,7 @@
             const elBoxes = document.getElementById('stat-kpi-total-boxes');
             const elBoxesSub = document.getElementById('stat-kpi-boxes-sub');
             if (elBoxes) elBoxes.textContent = (ov.total_boxes || 0).toLocaleString();
-            if (elBoxesSub) elBoxesSub.textContent = `dont ${ov.standard_train_boxes || 0} en train standard`;
+            if (elBoxesSub) elBoxesSub.textContent = `dont ${(ov.heavy_hail_boxes || 0).toLocaleString()} sur les photos de plus de 10 bosses`;
 
             const elAnn = document.getElementById('stat-kpi-annotated-photos');
             const elAnnSub = document.getElementById('stat-kpi-annotated-sub');
