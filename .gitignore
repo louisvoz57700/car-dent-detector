@@ -1,6 +1,6 @@
 # ─────────────────────────────────────────────────────────────
-# PHOTOS ET VIDÉOS : jamais dans le dépôt, quel que soit le dossier
-# (les SVG de docs/ et projection_motifs/ sont des dessins : ils restent)
+# PHOTOS AND VIDEOS: never in the repository, whatever the folder
+# (the SVG files in docs/ and projection_motifs/ are drawings, so they stay)
 # ─────────────────────────────────────────────────────────────
 *.[jJ][pP][gG]
 *.[jJ][pP][eE][gG]
@@ -23,8 +23,8 @@
 *.[wW][eE][bB][mM]
 
 # ─────────────────────────────────────────────────────────────
-# DONNÉES : seul le README de chaque dossier est publié
-# (annotations et métadonnées contiennent les noms des photos)
+# DATA: only the README of each folder is published
+# (annotations and metadata contain the photo file names)
 # ─────────────────────────────────────────────────────────────
 /dataset/*
 !/dataset/README.md
@@ -38,13 +38,13 @@
 /backend/storage/*
 !/backend/storage/README.md
 
-# Dossiers personnels
+# Personal folders
 /_archive/
 /a_trier/
 /docs/PROMPT_HOMELAB.md
 
 # ─────────────────────────────────────────────────────────────
-# MODÈLES : trop lourds pour git
+# MODELS: too heavy for git
 # ─────────────────────────────────────────────────────────────
 *.pt
 *.pth
@@ -54,7 +54,7 @@
 *.mlpackage/
 *.mlmodel
 
-# Archives et sorties d'entraînement
+# Archives and training output
 *.zip
 *.tar
 *.tar.gz
@@ -75,7 +75,7 @@ credentials*.json
 token*.json
 
 # ─────────────────────────────────────────────────────────────
-# PYTHON, ÉDITEURS, SYSTÈME
+# PYTHON, EDITORS, SYSTEM
 # ─────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]

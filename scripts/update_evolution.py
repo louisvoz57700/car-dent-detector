@@ -9,7 +9,7 @@ Sources (rien n'est tenu à la main, sauf tes notes) :
   • dataset/export_history.json            → taille du dataset à chaque export Colab (rempli par l'export)
   • docs/notes_modeles.json                → tes notes ; le script y ajoute une entrée vide pour chaque nouveau modèle
 
-Sorties : docs/EVOLUTION.md, docs/evolution_score.svg, ligne « Modèle actuel » du README.
+Sorties : docs/EVOLUTION.md, docs/evolution_score.svg, ligne « Default model » du README (pages en anglais, pour le dépôt public).
 
 Usage : python scripts/update_evolution.py   (depuis la racine du projet ; aussi appelé par l'onglet Benchmark)
 """
@@ -39,12 +39,12 @@ BENCH_RELIABLE_IMAGES = 30
 
 DEFAULT_NOTES = {
     "_aide": (
-        "Tes notes par modèle. 'note' : quelques mots (« ajout de la grêle », « imgsz 1280 »). "
-        "'photos' / 'bosses' : taille du dataset d'entraînement si l'export ne l'a pas enregistrée. "
-        "'masquer' : true pour retirer un modèle de la page. 'modele_actuel' : null = celui chargé par défaut "
-        "par l'app. 'test_fige_le' : date du gel du test (AAAA-MM-JJ) ; avant, le test figé n'est pas comparable. "
-        "'score_biaise' : raison pour laquelle le score benchmark de ce modèle n'est pas fiable (ex. il a servi à "
-        "pré-annoter le benchmark) ; le score est alors affiché avec ⚠️ et jamais mis en avant."
+        "Notes per model. 'note': a few words ('added hail photos', 'imgsz 1280'). "
+        "'photos' / 'bosses': size of the training dataset (photos / dents) if the export did not record it. "
+        "'masquer': true to hide a model from the page. 'modele_actuel': null = the one the app loads by default. "
+        "'test_fige_le': date the old test set was frozen (YYYY-MM-DD); earlier models are not comparable on it. "
+        "'score_biaise': why this model's benchmark score cannot be trusted (e.g. it was used to pre-label the "
+        "benchmark); the score is then shown with a warning sign and never highlighted."
     ),
     "modele_actuel": None,
     "test_fige_le": "2026-11-15",
@@ -163,7 +163,7 @@ def sync_notes(notes, rows_names) -> bool:
 
 # ---------------------------------------------------------------- rendu
 def fmt(v, digits=2) -> str:
-    return "—" if v is None else f"{v:.{digits}f}".replace(".", ",")
+    return "—" if v is None else f"{v:.{digits}f}"
 
 
 def reliable(r) -> bool:
@@ -177,11 +177,11 @@ def fmt_bench(r, key) -> str:
 
 
 def fmt_int(v) -> str:
-    return "—" if v is None else f"{v:,}".replace(",", " ")
+    return "—" if v is None else f"{v:,}"
 
 
 def fmt_date(d: Optional[dt.datetime]) -> str:
-    return d.strftime("%d/%m/%Y %Hh%M") if d else "—"
+    return d.strftime("%Y-%m-%d %H:%M") if d else "—"
 
 
 def render_svg(rows, cur: Optional[str]) -> Optional[str]:
@@ -201,7 +201,7 @@ def render_svg(rows, cur: Optional[str]) -> Optional[str]:
          f'font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12">',
          f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
          f'<text x="{L}" y="22" font-size="14" font-weight="600" fill="#191919">'
-         f'Score sur le benchmark par date d\'entraînement</text>']
+         f'Benchmark score by training date</text>']
     for v in (0, 0.25, 0.5, 0.75, 1):
         o.append(f'<line x1="{L}" x2="{L + pw}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="#e7e7e7" stroke-width="1"/>')
         o.append(f'<text x="{L - 8}" y="{y(v) + 4:.1f}" text-anchor="end" fill="#666666">{fmt(v)}</text>')
@@ -211,7 +211,7 @@ def render_svg(rows, cur: Optional[str]) -> Optional[str]:
         ts = t0 + span * i / (ticks - 1)
         xx = L + pw * i / (ticks - 1)
         o.append(f'<text x="{xx:.1f}" y="{T + ph + 20}" text-anchor="middle" fill="#666666">'
-                 f'{dt.datetime.fromtimestamp(ts).strftime("%d/%m")}</text>')
+                 f'{dt.datetime.fromtimestamp(ts).strftime("%b %d")}</text>')
     # Étiquettes de fin de ligne : écartées d'au moins 14 px pour ne pas se chevaucher
     last = pts[-1]
     ends = sorted((y(last[k]), k) for k, _, _ in series if last[k] is not None)
@@ -232,56 +232,53 @@ def render_svg(rows, cur: Optional[str]) -> Optional[str]:
     c = next((r for r in pts if r["name"] == cur), None)
     if c:
         o.append(f'<text x="{x(c):.1f}" y="{y(c["bench_F1"]) - 12:.1f}" text-anchor="middle" fill="#191919">'
-                 f'{c["name"]} (chargé par défaut)</text>')
-    o.append(f'<text x="{L}" y="{H - 10}" fill="#666666">Plus haut = mieux. Les scores non comparables (⚠️ dans le tableau) '
-             f'ne sont pas tracés.</text>')
+                 f'{c["name"]} (default)</text>')
+    o.append(f'<text x="{L}" y="{H - 10}" fill="#666666">Higher is better. Scores that are not comparable (⚠️ in the table) '
+             f'are not plotted.</text>')
     o.append("</svg>")
     return "\n".join(o)
 
 
 def render_md(rows, notes, cur, bench_images, svg_ok) -> str:
     frozen = notes.get("test_fige_le") or "?"
-    now = dt.datetime.now().strftime("%d/%m/%Y %Hh%M")
+    now = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     out = [
-        "# Évolution des modèles",
+        "# Model history",
         "",
-        f"> Page générée par `scripts/update_evolution.py` le {now}. **Ne pas modifier à la main** : "
-        "les notes vont dans [notes_modeles.json](notes_modeles.json), puis on relance le script "
-        "(ou le bouton « Mettre à jour l'évolution » de l'onglet Benchmark).",
+        f"> Generated by `scripts/update_evolution.py` on {now}. **Do not edit by hand**: notes go in "
+        "[notes_modeles.json](notes_modeles.json), then run the script again "
+        "(or use the “Mettre à jour l'évolution” button in the Benchmark tab).",
         "",
     ]
     cur_row = next((r for r in rows if r["name"] == cur), None)
     if cur_row:
-        out += [f"**Modèle chargé par défaut : `{cur}`** — benchmark 🎯 F1 {fmt_bench(cur_row, 'bench_F1')}, "
-                f"AP50 {fmt_bench(cur_row, 'bench_AP50')}, seuil conseillé {fmt(cur_row['conf'])}.", ""]
+        out += [f"**Default model: `{cur}`** (benchmark 🎯 F1 {fmt_bench(cur_row, 'bench_F1')}, "
+                f"AP50 {fmt_bench(cur_row, 'bench_AP50')}, recommended threshold {fmt(cur_row['conf'])}).", ""]
         if cur_row["biased"]:
-            out += [f"> ⚠️ Score de `{cur}` non fiable : {cur_row['biased']}", ""]
+            out += [f"> ⚠️ The score of `{cur}` is not reliable: {cur_row['biased']}", ""]
     best = max((r for r in rows if reliable(r)), key=lambda r: r["bench_F1"], default=None)
     if best and best["name"] != cur:
-        out += [f"Meilleur F1 parmi les scores comparables : `{best['name']}` ({fmt(best['bench_F1'])}).", ""]
+        out += [f"Best F1 among comparable scores: `{best['name']}` ({fmt(best['bench_F1'])}).", ""]
 
-    out += ["## Comment lire ce tableau", "",
-            "- **🎯 Benchmark = la référence.** Photos choisies à la main ; l'export garantit qu'elles ne servent "
-            "jamais à l'entraînement.",
-            "- **⚠️ devant un score 🎯** : ne pas le comparer aux autres. Soit il a été mesuré sur une ancienne version "
-            "du benchmark (moins de photos), soit il est faussé (voir les explications sous le tableau)."]
+    out += ["## How to read this table", "",
+            "- **🎯 Benchmark = the reference.** Hand-picked photos that the export never puts in the training set.",
+            "- **⚠️ next to a 🎯 score**: do not compare it with the others. It was either measured on an older version "
+            "of the benchmark (fewer photos) or it is biased (see the explanations below the table)."]
     if bench_images is not None:
-        warn = (f" Il ne contient que **{bench_images} photos** : un écart de quelques points n'est pas "
-                f"significatif (objectif : {BENCH_RELIABLE_IMAGES} à 50 photos variées)."
+        warn = (f" It only has **{bench_images} photos**, so a gap of a few points is not significant "
+                f"(goal: {BENCH_RELIABLE_IMAGES} to 50 varied photos)."
                 if bench_images < BENCH_RELIABLE_IMAGES else "")
         out[-2] += warn
-    out += [f"- **Test figé (historique).** Figé le {frozen}. Les modèles entraînés avant cette date avaient "
-            "probablement déjà vu ces photos : leur score est gonflé (⚠️ non comparable). Ce test n'est plus "
-            "régénéré par l'export actuel.",
-            "- **Seuil** : seuil de confiance qui maximise le F1 sur le benchmark (appliqué automatiquement dans l'app).",
-            "- **Dataset** : photos / bosses d'entraînement, lues dans l'historique des exports Colab "
-            "(ou dans les notes pour les anciens modèles).",
+    out += [f"- **Frozen test (historical).** Frozen on {frozen}. Models trained before that date had probably already "
+            "seen these photos, so their score is inflated (⚠️ not comparable). The current export no longer builds this test.",
+            "- **Threshold**: the confidence threshold that gives the best F1 on the benchmark (applied automatically in the app).",
+            "- **Dataset**: training photos / dents, read from the Colab export history (or from the notes for older models).",
             ""]
     if svg_ok:
-        out += ["## Courbe", "", "![Score sur le benchmark dans le temps](evolution_score.svg)", ""]
+        out += ["## Chart", "", "![Benchmark score over time](evolution_score.svg)", ""]
 
-    out += ["## Tous les modèles (du plus ancien au plus récent)", "",
-            "| Modèle | Entraîné le | Dataset (photos / bosses) | 🎯 F1 | 🎯 AP50 | Test figé AP50 | Test figé F1 | Seuil | Note |",
+    out += ["## All models (oldest to newest)", "",
+            "| Model | Trained on | Dataset (photos / dents) | 🎯 F1 | 🎯 AP50 | Frozen test AP50 | Frozen test F1 | Threshold | Note |",
             "|---|---|---|---:|---:|---:|---:|---:|---|"]
     for r in rows:
         name = f"`{r['name']}`"
@@ -289,9 +286,9 @@ def render_md(rows, notes, cur, bench_images, svg_ok) -> str:
             name = f"**{name}** ⭐"
         tags = []
         if not r["on_disk"]:
-            tags.append("archivé")
+            tags.append("archived")
         if r.get("copy_of"):
-            tags.append(f"copie de `{r['copy_of']}`")
+            tags.append(f"copy of `{r['copy_of']}`")
         if tags:
             name += f" <sub>({', '.join(tags)})</sub>"
         ds = "—" if r["photos"] is None else f"{fmt_int(r['photos'])} / {fmt_int(r['bosses'])}"
@@ -304,13 +301,13 @@ def render_md(rows, notes, cur, bench_images, svg_ok) -> str:
         note = (r["note"] or "").replace("|", "\\|").replace("\n", " ")
         out.append(f"| {name} | {fmt_date(r['trained'])} | {ds} | {fmt_bench(r, 'bench_F1')} | {fmt_bench(r, 'bench_AP50')} "
                    f"| {tap} | {tf1} | {fmt(r['conf'])} | {note} |")
-    out += ["", "⭐ = modèle chargé par défaut par l'app.", "", "Pourquoi certains scores portent un ⚠️ :", "",
-            "- **Test figé** : le modèle a été entraîné avant le gel du test, il avait probablement déjà vu ces photos."]
+    out += ["", "⭐ = model loaded by default in the app.", "", "Why some scores carry a ⚠️:", "",
+            "- **Frozen test**: the model was trained before the test was frozen, so it had probably already seen these photos."]
     old = sorted({r["bench_images"] for r in rows if r["bench_old"]})
     if old:
-        out.append(f"- **🎯 Benchmark, modèles archivés** : mesurés quand il ne contenait que "
+        out.append(f"- **🎯 Benchmark, archived models**: measured when it only had "
                    f"{', '.join(str(v) for v in old)} photos.")
-    out += [f"- **🎯 Benchmark, `{r['name']}`** : {r['biased']}" for r in rows if r["biased"]]
+    out += [f"- **🎯 Benchmark, `{r['name']}`**: {r['biased']}" for r in rows if r["biased"]]
     out.append("")
     return "\n".join(out)
 
@@ -321,12 +318,12 @@ def update_readme(rows, cur) -> bool:
     text = README.read_text(encoding="utf-8")
     r = next((x for x in rows if x["name"] == cur), None)
     if r:
-        score = ("score benchmark faussé, donc non affiché ici" if not reliable(r) else
+        score = ("benchmark score biased, so not shown here" if not reliable(r) else
                  f"benchmark 🎯 F1 {fmt(r['bench_F1'])}, AP50 {fmt(r['bench_AP50'])}")
-        line = (f"**Modèle chargé par défaut : `{cur}`** (entraîné le {fmt_date(r['trained'])}) — {score}, "
-                f"seuil conseillé {fmt(r['conf'])} · [pourquoi, et historique des modèles](docs/EVOLUTION.md)")
+        line = (f"**Default model: `{cur}`** (trained on {fmt_date(r['trained'])}). {score[0].upper() + score[1:]}; "
+                f"recommended threshold {fmt(r['conf'])}. [Details and model history](docs/EVOLUTION.md)")
     else:
-        line = "**Modèle chargé par défaut :** pas encore évalué · [historique des modèles](docs/EVOLUTION.md)"
+        line = "**Default model:** not evaluated yet. [Model history](docs/EVOLUTION.md)"
     block = f"{README_START}\n{line}\n{README_END}"
     if README_START in text and README_END in text:
         a = text.index(README_START)

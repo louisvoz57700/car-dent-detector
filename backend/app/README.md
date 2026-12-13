@@ -1,57 +1,57 @@
 # backend/app
 
-Code du serveur. Le point d'entrée est `main.py`.
+Server code. The entry point is `main.py`.
 
 ## Modules
 
-| Fichier | Rôle |
+| File | Purpose |
 |---|---|
-| `main.py` | Application FastAPI : pages web et analyse de photos |
-| `detector.py` | Chargement des modèles YOLO26s, détection, lecture des tags ArUco, images annotées |
-| `measure.py` | Conversion d'une boîte en millimètres à partir du tag le plus proche |
-| `car_parts.py` | Segmentation des pièces de carrosserie et attribution de chaque bosse à une pièce |
-| `video_tracker.py` | Conversion en 30 images/s, suivi des bosses, vidéo annotée |
-| `video_scene.py` | Fusion des bosses revues plusieurs fois, vote sur la pièce touchée |
-| `panorama.py` | Reconstruction du panneau filmé en une seule image |
-| `video_routes.py` | Routes vidéo et caméra en direct |
-| `studio.py` | Routes du studio : photos, annotations, doublons, qualité, export, import de vidéos |
-| `benchmark_routes.py` | Lancement et lecture du benchmark |
-| `model_registry.py` | Seuil conseillé et scores de chaque modèle |
-| `schemas.py` | Format des réponses de l'API |
-| `dent_tracker_botsort.yaml` | Réglages du suivi vidéo (BoT-SORT, compense les mouvements de la caméra) |
-| `dent_tracker.yaml` | Anciens réglages ByteTrack, conservés pour comparaison |
-| `templates/index.html` | Application : photos, vidéo, direct, benchmark |
-| `templates/studio.html` | Studio d'annotation |
+| `main.py` | FastAPI application: web pages and photo analysis |
+| `detector.py` | Loads YOLO26s models, runs detection, reads ArUco tags, draws annotated images |
+| `measure.py` | Converts a box to millimetres using the nearest tag |
+| `car_parts.py` | Segments body parts and assigns each dent to one of them |
+| `video_tracker.py` | Converts videos to 30 fps, tracks dents, renders the annotated video |
+| `video_scene.py` | Merges dents seen several times, votes on the body part |
+| `panorama.py` | Rebuilds the filmed panel as a single image |
+| `video_routes.py` | Video and live camera routes |
+| `studio.py` | Studio routes: photos, annotations, duplicates, quality, export, video import |
+| `benchmark_routes.py` | Starts the benchmark and reads its results |
+| `model_registry.py` | Recommended threshold and scores of each model |
+| `schemas.py` | API response formats |
+| `dent_tracker_botsort.yaml` | Video tracking settings (BoT-SORT, compensates for camera motion) |
+| `dent_tracker.yaml` | Previous ByteTrack settings, kept for comparison |
+| `templates/index.html` | App: photos, video, live camera, benchmark |
+| `templates/studio.html` | Annotation studio |
 
-## Routes principales
+## Main routes
 
-La liste complète est sur <http://localhost:8000/docs> quand le serveur tourne.
+The full list is at <http://localhost:8000/docs> while the server is running.
 
-| Méthode | Route | Rôle |
+| Method | Route | Purpose |
 |---|---|---|
-| `POST` | `/api/v1/analyze` | Analyser une photo |
-| `POST` | `/api/v1/analyze-batch` | Analyser plusieurs photos |
-| `GET` | `/api/v1/analyses/{analysis_id}/annotated.jpg` | Image annotée d'une analyse |
-| `GET` | `/api/v1/models` | Modèles disponibles et leurs scores |
-| `POST` | `/api/v1/video/upload` | Envoyer une vidéo |
-| `GET` | `/api/v1/video/stream/{session_id}` | Suivre l'analyse de la vidéo en direct |
-| `POST` | `/api/v1/benchmark/start` | Lancer le benchmark |
-| `GET` | `/health` | État du serveur et du modèle |
+| `POST` | `/api/v1/analyze` | Analyse one photo |
+| `POST` | `/api/v1/analyze-batch` | Analyse several photos |
+| `GET` | `/api/v1/analyses/{analysis_id}/annotated.jpg` | Annotated image of an analysis |
+| `GET` | `/api/v1/models` | Available models and their scores |
+| `POST` | `/api/v1/video/upload` | Upload a video |
+| `GET` | `/api/v1/video/stream/{session_id}` | Follow the video analysis live |
+| `POST` | `/api/v1/benchmark/start` | Start the benchmark |
+| `GET` | `/health` | Server and model status |
 
-Exemple :
+Example:
 
 ```bash
-curl -F "image=@ma_photo.jpg" http://localhost:8000/api/v1/analyze
+curl -F "image=@my_photo.jpg" http://localhost:8000/api/v1/analyze
 ```
 
-Chaque bosse renvoyée contient sa position, sa confiance et, si un tag ArUco est visible, `real_size_mm`. Le champ `measure_reliable` vaut `false` quand la bosse est trop loin du tag pour une mesure précise.
+Each returned dent has its position, its confidence and, if an ArUco tag is visible, `real_size_mm`. The `measure_reliable` field is `false` when the dent is too far from the tag for an accurate measurement.
 
 > [!CAUTION]
-> Certaines routes `GET` du studio ont un effet réel : `/api/v1/studio/export-colab` et `/api/v1/studio/export-colab/progress` lancent un export complet et remplacent le zip précédent, y compris sur Google Drive s'il est synchronisé. Ne pas les appeler pour tester.
+> Some of the studio's `GET` routes have side effects: `/api/v1/studio/export-colab` and `/api/v1/studio/export-colab/progress` run a full export and replace the previous zip, including the copy on Google Drive if it is synced. Do not call them as a test.
 
-## Comment la taille est calculée
+## How size is computed
 
-1. Les quatre coins du tag, dont la taille réelle est connue (30 mm), donnent la transformation entre l'image et le plan de la tôle.
-2. Les coins de la boîte de la bosse sont projetés dans ce plan, ce qui corrige la perspective.
-3. Le diamètre est le plus grand côté obtenu.
-4. La mesure est dite fiable si la bosse est à moins de 4 côtés de tag, soit environ 12 cm. En simulation, l'erreur reste sous 7 % à cette distance, et monte entre 10 et 30 % au-delà.
+1. The four corners of the tag, whose real size is known (30 mm), give the transformation between the image and the plane of the panel.
+2. The corners of the dent's box are projected onto that plane, which corrects the perspective.
+3. The diameter is the longest resulting side.
+4. The measurement is considered reliable if the dent is within 4 tag widths, about 12 cm. In simulation, the error stays under 7% at that distance and grows to 10–30% beyond it.

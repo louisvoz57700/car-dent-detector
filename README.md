@@ -1,124 +1,145 @@
 <p align="center">
-  <img src="docs/banniere.svg" alt="DentContext AI : trouver les bosses d'une carrosserie et mesurer leur taille en millimètres" width="100%">
+  <img src="docs/banner.svg" alt="DentContext AI: find the dents on a car body and measure them in millimetres" width="100%">
 </p>
 
 # DentContext AI
 
-**Un détecteur de bosses de carrosserie, avec estimation de leur taille grâce à un tag ArUco.**
+**A car-body dent detector that estimates dent size using an ArUco tag.**
 
-On photographie (ou on filme) une portière, une aile ou un capot. Le modèle entoure chaque bosse. Si un petit tag imprimé de 30 mm est posé à côté, l'application donne aussi le diamètre de chaque bosse en millimètres.
+Take a photo or a video of a door, a fender or a hood, and the model draws a box around each dent. If a small printed 30 mm tag is placed next to them, the app also gives the diameter of each dent in millimetres.
 
-*English: a car-body dent detector (YOLO26s, FastAPI) that also estimates dent size in millimetres from a printed 30 mm ArUco tag. Includes the annotation studio, the Colab training notebook and the benchmark tools. Documentation is in French.*
+[Progress](#progress) · [How it works](#how-it-works) · [Dataset](#dataset) · [Installation](#installation) · [Measuring a dent](#measuring-a-dent) · [Training your own model](#training-your-own-model) · [Repository layout](#repository-layout)
 
-[Avancement](#avancement) · [Fonctionnement](#fonctionnement) · [Installation](#installation) · [Mesurer une bosse](#mesurer-une-bosse) · [Entraîner son modèle](#entraîner-son-modèle) · [Organisation du dépôt](#organisation-du-dépôt)
-
-## Ce que fait le projet
+## What it does
 
 | | |
 |---|---|
-| **Photo** | Détection des bosses sur une ou plusieurs photos, pièce de carrosserie touchée, comparaison de deux modèles sur la même image. |
-| **Taille réelle** | Diamètre en mm calculé à partir d'un tag ArUco de 30 mm, avec un indicateur quand la mesure est approximative. |
-| **Vidéo** | Suivi de chaque bosse d'une image à l'autre, pour ne pas la compter deux fois, et reconstruction d'un panorama du panneau filmé. |
-| **Caméra en direct** | Détection en continu depuis la webcam de l'ordinateur. |
-| **Studio** | Annotation des photos avec pré-détection par l'IA et détourage SAM, recherche de doublons, contrôle de qualité, export pour l'entraînement. |
-| **Benchmark** | Comparaison de tous les modèles sur les mêmes photos, jamais utilisées pour l'entraînement. |
+| **Photo** | Detects dents on one or several photos, names the body part they are on, and can compare two models on the same image. |
+| **Real size** | Computes the diameter in mm from a 30 mm ArUco tag, and flags approximate measurements. |
+| **Video** | Tracks each dent from frame to frame so it is not counted twice, and builds a panorama of the filmed panel. |
+| **Live camera** | Runs detection continuously on the computer's webcam. |
+| **Studio** | Photo annotation with AI pre-detection and SAM segmentation, duplicate search, quality checks, training export. |
+| **Benchmark** | Compares all models on the same photos, which are never used for training. |
 
-## Avancement
+The app interface, the code comments and a few folder names are in French.
 
-Projet personnel en cours de développement, commencé à l'automne 2026.
+## Progress
 
-**Fait**
+Personal project, under development since autumn 2026.
 
-- [x] Détection sur photo, lot de photos, vidéo et caméra en direct
-- [x] Mesure en millimètres par tag ArUco, avec correction de la perspective
-- [x] Suivi vidéo et panorama avec ré-identification des bosses
-- [x] Reconnaissance de la pièce touchée (33 classes : capot, portières, ailes…)
-- [x] Studio d'annotation : environ 900 photos préparées, plus 1 500 issues de deux jeux de données publics
-- [x] Entraînement sur Google Colab et historique des modèles
-- [x] Motifs à projeter sur la tôle pour faire ressortir les bosses
+**Done**
 
-**En cours**
+- [x] Detection on single photos, batches, videos and live camera
+- [x] Measurement in millimetres with an ArUco tag, including perspective correction
+- [x] Video tracking and panorama, with dent re-identification
+- [x] Body part recognition (33 classes: hood, doors, fenders and more)
+- [x] Annotation studio: about 900 photos prepared ([composition](#dataset)), plus 1,500 from two public datasets
+- [x] Training on Google Colab and model history
+- [x] Light patterns to project on the panel to make dents stand out
 
-- [ ] Refaire un benchmark fiable : 30 à 50 photos variées, annotées entièrement à la main
+**In progress**
 
-**À faire**
+- [ ] Rebuild a reliable benchmark: 30 to 50 varied photos, annotated entirely by hand
 
-- [ ] Comparer les tailles ArUco à de vraies mesures au pied à coulisse
-- [ ] Mieux détecter les grandes déformations, moins bien reconnues que les petites bosses
-- [ ] Réduire les bosses manquées sans ajouter de fausses alertes sur les reflets
+**To do**
 
-### Résultats
+- [ ] Check ArUco sizes against real caliper measurements
+- [ ] Improve detection of large deformations, which are found less often than small dents
+- [ ] Miss fewer dents without adding false alarms on reflections
 
-La mesure la plus propre à ce jour vient du modèle `17-11-26_16h00.pt`, évalué sur 83 photos mises de côté avant son entraînement. Ces photos montrent 197 bosses au total, et 20 photos sont sans bosse :
+### Results
 
-| Précision | Rappel | F1 | AP50 | Fausses alertes sur les photos saines |
+The cleanest measurement so far comes from the model `17-11-26_16h00.pt`, tested on 83 photos set aside before it was trained. They contain 197 dents in total, and 20 of the photos have no dent at all:
+
+| Precision | Recall | F1 | AP50 | False alarms on dent-free photos |
 |---:|---:|---:|---:|---:|
-| 0,87 | 0,55 | 0,67 | 0,61 | 0 |
+| 0.87 | 0.55 | 0.67 | 0.61 | 0 |
 
-**En clair** : quand il signale une bosse, il a raison près de 9 fois sur 10, mais il en manque encore presque la moitié. Le seuil de confiance a été réglé sur ces mêmes photos, ce qui avantage légèrement ces chiffres.
+**In plain terms**: when it reports a dent, it is right almost 9 times out of 10, but it still misses nearly half of them. The confidence threshold was tuned on these same photos, which slightly favours these numbers.
 
-<p align="center"><img src="docs/evolution_score.svg" alt="Courbe du score F1 et AP50 des modèles sur le benchmark, du 6 au 17 novembre 2026" width="720"></p>
+<p align="center"><img src="docs/evolution_score.svg" alt="F1 and AP50 of the models on the benchmark, from 6 to 17 November 2026" width="720"></p>
 
-Cette courbe utilise le benchmark actuel (22 photos, 325 bosses), qui a deux défauts connus : il est petit, et environ 80 % de ses annotations ont été pré-remplies par l'un des modèles testés. Elle montre une tendance, pas un classement. Le détail de chaque modèle est dans [docs/EVOLUTION.md](docs/EVOLUTION.md).
+This chart uses the current benchmark (27 photos, 392 dents as of 13 December 2026), which has two known flaws: it is small, and about 70% of its annotations were pre-filled by one of the tested models. Read it as a trend, not a ranking. Details for each model are in [docs/EVOLUTION.md](docs/EVOLUTION.md).
 
 <!-- modele-actuel:debut -->
-**Modèle chargé par défaut : `NEW.pt`** (entraîné le 06/11/2026 22h06) — score benchmark faussé, donc non affiché ici, seuil conseillé 0,21 · [pourquoi, et historique des modèles](docs/EVOLUTION.md)
+**Default model: `NEW.pt`** (trained on 2026-11-06 22:06). Benchmark score biased, so not shown here; recommended threshold 0.20. [Details and model history](docs/EVOLUTION.md)
 <!-- modele-actuel:fin -->
 
-## Fonctionnement
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Photos et vidéos] --> B[Studio<br/>annotation]
-    B --> C[Export<br/>du dataset]
-    C --> D[Google Colab<br/>entraînement YOLO26s]
-    D --> E[Modèle .pt]
-    E --> F[Benchmark<br/>comparaison]
-    E --> G[Application<br/>photo, vidéo, direct]
-    E -. pré-détection .-> B
-    T[Tag ArUco 30 mm] --> G
+    A[Photos and videos] --> B[Studio<br/>annotation]
+    B --> C[Dataset<br/>export]
+    C --> D[Google Colab<br/>YOLO26s training]
+    D --> E[.pt model]
+    E --> F[Benchmark<br/>comparison]
+    E --> G[App<br/>photo, video, live]
+    E -. pre-detection .-> B
+    T[30 mm ArUco tag] --> G
 ```
 
-Le modèle est un **YOLO26s** entraîné sur une seule classe, « bosse », en 1024 px. Les bosses sont petites et souvent visibles uniquement par la déformation d'un reflet, d'où la résolution élevée.
+The model is a **YOLO26s** trained on a single class, "dent", at 1024 px. Dents are small and often only visible through a distorted reflection, hence the high resolution.
+
+## Dataset
+
+Composition as of 13 December 2026:
+
+| | Training | Validation | Test |
+|---|---:|---:|---:|
+| **Photos** | **891** | **27** | **none** |
+| **Annotated dents** | **3,301** | **392** | |
+| Photos with no dent | 166 | 0 | |
+| Photos with 1 dent | 517 | 17 | |
+| Photos with 2 to 15 dents | 162 | 4 | |
+| Photos with more than 15 dents | 46 | 6 | |
+
+- **Training**: 625 images found online, 203 frames taken from 66 videos and 63 personal photos. At least 383 were taken under a dent repair lamp and 252 in daylight; the others are not tagged. Near-duplicates are already removed from these counts.
+- **Validation**: the hand-picked [benchmark](jeux_de_test/README.md). None of its photos are in the training set.
+- **Test**: there is no separate test set at the moment. The benchmark plays both roles: it selects the best version of a model during training, sets its confidence threshold, then compares the models. Scores measured on it are therefore slightly optimistic.
+
+The next model will be trained with this split. The current ones date from November and used earlier splits. The most recent one was tested on a separate set, the 83 photos in [Results](#results), which have since been moved to training.
+
+The 1,500 photos from the two public datasets are not included in this table, because they are not used for training by default.
 
 ## Installation
 
-Prérequis : Python 3.12 ou plus récent. Le projet est développé sur un Mac Apple Silicon (GPU via Metal). Le code prévoit aussi CUDA et le processeur seul, mais ces deux modes n'ont pas été testés.
+Requires Python 3.12 or newer. The project is developed on an Apple Silicon Mac (GPU through Metal). The code also supports CUDA and CPU, but neither has been tested.
 
 ```bash
-git clone <adresse-du-depot>
-cd <dossier-du-depot>
+git clone https://github.com/louisvoz57700/detection-bosse.git
+cd detection-bosse
 
 python -m venv .venv
-source .venv/bin/activate          # Windows : .venv\Scripts\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r backend/requirements.txt
 ```
 
-**Ajouter un modèle.** Les poids entraînés ne sont pas dans le dépôt. Il faut placer un modèle YOLO de détection de bosses (`.pt`) dans `backend/models/`, par exemple celui obtenu avec [le notebook d'entraînement](notebooks/README.md). Sans modèle, l'application s'ouvre mais ne peut rien détecter.
+**Add a model.** Trained weights are not included in the repository. Put a YOLO dent detection model (`.pt`) in `backend/models/`, for example one trained with [the notebook](notebooks/README.md). Without a model, the app opens but cannot detect anything.
 
-**Lancer l'application**, depuis la racine du dépôt :
+**Start the app** from the repository root:
 
 ```bash
 uvicorn backend.app.main:app --port 8000
 ```
 
-| Adresse | Contenu |
+| Address | Content |
 |---|---|
-| <http://localhost:8000> | Application : photos, vidéo, direct, benchmark |
-| <http://localhost:8000/studio> | Studio d'annotation |
-| <http://localhost:8000/docs> | Documentation interactive de l'API |
+| <http://localhost:8000> | App: photos, video, live camera, benchmark |
+| <http://localhost:8000/studio> | Annotation studio |
+| <http://localhost:8000/docs> | Interactive API documentation |
 
 > [!WARNING]
-> L'application n'a **ni compte ni mot de passe**, et le studio peut modifier ou supprimer des photos. Elle est faite pour tourner sur sa propre machine. Ne pas l'exposer sur Internet.
+> The app has **no accounts and no password**, and the studio can modify or delete photos. It is meant to run on your own machine. Do not expose it to the Internet.
 
-## Mesurer une bosse
+## Measuring a dent
 
-1. Imprimer un tag ArUco du dictionnaire `DICT_4X4_50`, ID 0, 1 ou 2, avec un carré noir de **30 mm** de côté exactement et une marge blanche autour. Vérifier la taille à la règle après impression.
-2. Poser le tag **à plat sur la tôle**, à côté des bosses.
-3. Prendre la photo : le tag et les bosses doivent être nets et visibles ensemble.
+1. Print an ArUco tag from the `DICT_4X4_50` dictionary, ID 0, 1 or 2. The black square must be exactly **30 mm** wide, with a white margin around it. Check it with a ruler after printing.
+2. Lay the tag **flat on the panel**, next to the dents.
+3. Take the photo, with the tag and the dents both visible and in focus.
 
 <details>
-<summary>Générer un tag prêt à imprimer</summary>
+<summary>Generate a printable tag</summary>
 
 ```bash
 python -c "
@@ -129,41 +150,41 @@ cv2.imwrite('tag_0.png', cv2.copyMakeBorder(tag, 120, 120, 120, 120, cv2.BORDER_
 "
 ```
 
-Le carré noir occupe 600 des 840 pixels de l'image : pour obtenir 30 mm, imprimer l'image en **42 mm** de large.
+The black square takes up 600 of the image's 840 pixels, so print the image **42 mm** wide to get a 30 mm square.
 </details>
 
-Les quatre coins du tag permettent de corriger la perspective, puis de convertir la boîte autour de la bosse en millimètres. Deux limites à connaître :
+The four corners of the tag are used to correct the perspective, then to convert the box around the dent to millimetres. Two limits to keep in mind:
 
-- **La distance au tag compte.** Au-delà d'environ 12 cm, la tôle n'est plus assez plane pour que le calcul tienne : la mesure est signalée comme approximative.
-- **C'est la taille de la boîte, pas du creux.** Le diamètre affiché est le plus grand côté de la boîte de détection. Il n'a pas encore été comparé à des mesures réelles.
+- **Distance to the tag matters.** Beyond about 12 cm, the panel is no longer flat enough for the calculation to hold, and the measurement is flagged as approximate.
+- **It measures the box, not the dent itself.** The diameter shown is the longest side of the detection box. It has not been checked against real measurements yet.
 
-## Entraîner son modèle
+## Training your own model
 
-1. Ajouter ses photos dans le studio et les annoter.
-2. Choisir 30 à 50 photos variées pour le benchmark et les annoter **à la main**, sans la pré-détection.
-3. Exporter le dataset depuis le studio.
-4. Ouvrir [le notebook](notebooks/README.md) dans Google Colab et tout exécuter.
-5. Déposer le `.pt` obtenu dans `backend/models/`, puis lancer le benchmark.
+1. Add your photos in the studio and annotate them.
+2. Pick 30 to 50 varied photos for the benchmark and annotate them **by hand**, without the AI pre-detection.
+3. Export the dataset from the studio.
+4. Open [the notebook](notebooks/README.md) in Google Colab and run all cells.
+5. Put the resulting `.pt` in `backend/models/`, then run the benchmark.
 
-## Organisation du dépôt
+## Repository layout
 
-| Dossier | Contenu |
+| Folder | Content |
 |---|---|
-| [backend/](backend/README.md) | Serveur FastAPI, interfaces web, détection, mesure, suivi vidéo |
-| [scripts/](scripts/README.md) | Export, benchmark, doublons, qualité des photos, historique des modèles |
-| [notebooks/](notebooks/README.md) | Entraînement sur Google Colab |
-| [dataset/](dataset/README.md) | Emplacement et format des photos d'entraînement (non publiées) |
-| [jeux_de_test/](jeux_de_test/README.md) | Emplacement et règles du benchmark (photos non publiées) |
-| [projection_motifs/](projection_motifs/README.md) | Motifs à projeter sur la tôle |
-| [docs/](docs/README.md) | Historique des modèles |
-| [samples/](samples/README.md) | Photos de démonstration de l'interface (non publiées) |
+| [backend/](backend/README.md) | FastAPI server, web interfaces, detection, measurement, video tracking |
+| [scripts/](scripts/README.md) | Export, benchmark, duplicates, photo quality, model history |
+| [notebooks/](notebooks/README.md) | Training on Google Colab |
+| [dataset/](dataset/README.md) | Where training photos go, and their format (not published) |
+| [jeux_de_test/](jeux_de_test/README.md) | Test sets: benchmark location and rules (photos not published) |
+| [projection_motifs/](projection_motifs/README.md) | Light patterns to project on the panel |
+| [docs/](docs/README.md) | Model history |
+| [samples/](samples/README.md) | Demo photos for the interface (not published) |
 
-## Photos et données
+## Photos and data
 
-**Aucune photo ni vidéo n'est publiée ici.** Le `.gitignore` bloque tous les formats d'image et de vidéo, ainsi que les annotations, qui contiennent les noms des fichiers. Chaque dossier concerné garde un README qui décrit ce qu'il doit contenir.
+**No photo or video is published here.** The `.gitignore` blocks every image and video format, as well as the annotations, which contain the original file names. Each affected folder keeps a README describing what it should contain.
 
-Deux jeux de données externes ont aussi été convertis au format du projet. Ils sont décrits et crédités dans [dataset/README.md](dataset/README.md).
+Two external datasets were also converted to the project's format. They are described and credited in [dataset/README.md](dataset/README.md).
 
-## Licence et crédits
+## License and credits
 
-Le projet repose sur [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), distribué sous licence **AGPL-3.0**, qui s'applique aussi aux modèles entraînés avec cet outil. Il utilise également [FastAPI](https://fastapi.tiangolo.com/), [OpenCV](https://opencv.org/), [PyTorch](https://pytorch.org/) et [MobileSAM](https://github.com/ChaoningZhang/MobileSAM).
+Released under the [AGPL-3.0](LICENSE) license. The project is built on [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), which uses the same license; Ultralytics also applies it to models trained with its tools. It also relies on [FastAPI](https://fastapi.tiangolo.com/), [OpenCV](https://opencv.org/), [PyTorch](https://pytorch.org/) and [MobileSAM](https://github.com/ChaoningZhang/MobileSAM).

@@ -1,5 +1,5 @@
 {
-  "_aide": "Tes notes par modèle. 'note' : quelques mots (« ajout de la grêle », « imgsz 1280 »). 'photos' / 'bosses' : taille du dataset d'entraînement si l'export ne l'a pas enregistrée. 'masquer' : true pour retirer un modèle de la page. 'modele_actuel' : null = celui chargé par défaut par l'app. 'test_fige_le' : date du gel du test (AAAA-MM-JJ) ; avant, le test figé n'est pas comparable. 'score_biaise' : raison pour laquelle le score benchmark de ce modèle n'est pas fiable ; il est alors affiché avec ⚠️ et jamais mis en avant (null = pas de biais connu).",
+  "_aide": "Notes per model. 'note': a few words ('added hail photos', 'imgsz 1280'). 'photos' / 'bosses': size of the training dataset (photos / dents) if the export did not record it. 'masquer': true to hide a model from the page. 'modele_actuel': null = the one the app loads by default. 'test_fige_le': date the old test set was frozen (YYYY-MM-DD); earlier models are not comparable on it. 'score_biaise': why this model's benchmark score cannot be trusted (e.g. it was used to pre-label the benchmark); the score is then shown with a warning sign and never highlighted.",
   "modele_actuel": null,
   "test_fige_le": "2026-11-15",
   "modeles": {
@@ -42,7 +42,7 @@
       "note": "",
       "photos": null,
       "bosses": null,
-      "score_biaise": "environ 80 % des boîtes du benchmark ont été pré-remplies par l'IA du Studio avec ce modèle, puis validées. Il est donc noté en grande partie sur ses propres réponses. Les autres modèles sont jugés sur ces mêmes boîtes : leur classement reste indicatif."
+      "score_biaise": "about 70% of the benchmark boxes were pre-filled by the studio's AI using this very model, then validated. It is largely graded on its own answers. The other models are judged on the same boxes, so their ranking is only indicative."
     },
     "avant.pt": {
       "note": "",

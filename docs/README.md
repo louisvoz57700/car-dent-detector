@@ -1,16 +1,16 @@
 # docs
 
-| Fichier | Contenu |
+| File | Content |
 |---|---|
-| [EVOLUTION.md](EVOLUTION.md) | Historique de tous les modèles et de leurs scores. Page générée, ne pas la modifier à la main |
-| `evolution_score.svg` | Courbe des scores, générée en même temps |
-| `notes_modeles.json` | Notes sur chaque modèle, reprises dans l'historique |
-| `banniere.svg` | Bannière du README principal |
+| [EVOLUTION.md](EVOLUTION.md) | History of all models and their scores. Generated page, do not edit by hand |
+| `evolution_score.svg` | Score chart, generated at the same time |
+| `notes_modeles.json` | Notes on each model, included in the history |
+| `banner.svg` | Banner of the main README |
 
-Pour régénérer l'historique après un benchmark :
+To regenerate the history after a benchmark:
 
 ```bash
 python scripts/update_evolution.py
 ```
 
-La même commande met à jour la ligne « Modèle chargé par défaut » du README principal.
+The same command updates the "Default model" line of the main README.

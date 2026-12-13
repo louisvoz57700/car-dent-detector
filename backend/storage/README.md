@@ -1,8 +1,8 @@
 # backend/storage
 
-Fichiers créés par l'application pendant son utilisation. Ils ne sont pas publiés et peuvent être supprimés sans risque pour le reste du projet.
+Files created by the app while it is used. They are not published, and deleting them does not affect the rest of the project.
 
-| Dossier | Contenu |
+| Folder | Content |
 |---|---|
-| `analyses/` | Pour chaque photo analysée : l'original, les images annotées et le résultat en JSON |
-| `videos/` | Pour chaque vidéo : la version convertie, la vidéo annotée et le panorama |
+| `analyses/` | For each analysed photo: the original, the annotated images and the result as JSON |
+| `videos/` | For each video: the converted version, the annotated video and the panorama |

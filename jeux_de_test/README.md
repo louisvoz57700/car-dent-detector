@@ -1,29 +1,29 @@
-# jeux_de_test
+# jeux_de_test (test sets)
 
-Contient le **benchmark** : des photos choisies à la main pour comparer les modèles, et jamais utilisées pour l'entraînement. Les photos ne sont pas publiées.
+Holds the **benchmark**: hand-picked photos that the model never learns from. They serve as the validation set during training, then to compare models. There is no separate test set at the moment. The photos are not published.
 
 ```text
 jeux_de_test/
 └── dataset_benchmark/
     ├── images/val/    photos
-    └── labels/val/    annotations, un .txt par photo
+    └── labels/val/    annotations, one .txt per photo
 ```
 
-## Règles
+## Rules
 
-1. **Jamais dans l'entraînement.** L'export écarte automatiquement toute photo identique à une photo du benchmark.
-2. **Annoter à la main.** Si un modèle pré-remplit les annotations, il est ensuite noté sur ses propres réponses et son score est gonflé.
-3. **Varier les photos** : grêle, bosse isolée, grande déformation, avec et sans lampe, plusieurs couleurs de carrosserie.
-4. **Ajouter des carrosseries saines**, avec un `.txt` vide, pour compter les fausses alertes. Une photo sans `.txt` est considérée comme non annotée et ignorée.
-5. **Viser 30 à 50 photos.** En dessous, un écart de quelques points entre deux modèles ne veut rien dire.
+1. **Never in training.** The export automatically leaves out any photo identical to a benchmark photo.
+2. **Annotate by hand.** If a model pre-fills the annotations, it is then graded on its own answers and its score is inflated.
+3. **Vary the photos**: hail, single dents, large deformations, with and without a lamp, several body colours.
+4. **Include undamaged car bodies**, with an empty `.txt`, to count false alarms. A photo without a `.txt` is considered not annotated and is skipped.
+5. **Aim for 30 to 50 photos.** Below that, a gap of a few points between two models means nothing.
 
-## État actuel
+## Current state
 
-Le benchmark compte une vingtaine de photos, et environ 80 % des boîtes ont été pré-remplies par le modèle `NEW.pt`. La règle 2 n'est donc pas respectée : ses scores sont à prendre comme une tendance. Le refaire est la prochaine étape du projet.
+As of 13 December 2026, the benchmark has 27 photos and 392 dents. About 70% of the boxes were pre-filled by the model `NEW.pt`, and there is no photo of an undamaged car body yet. Rules 2, 4 and 5 are therefore not met, and the scores should be read as a trend. Rebuilding it is the project's next step.
 
-## Utilisation
+## Usage
 
-Les photos s'ajoutent et s'annotent dans le studio (dossier Benchmark). L'évaluation se lance depuis l'onglet Benchmark de l'application, ou avec :
+Photos are added and annotated in the studio (Benchmark folder). Run the evaluation from the app's Benchmark tab, or with:
 
 ```bash
 python scripts/benchmark_models.py

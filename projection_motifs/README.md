@@ -1,32 +1,32 @@
-# projection_motifs
+# projection_motifs (projection patterns)
 
-Des motifs lumineux à projeter sur une carrosserie, ou à afficher sur un grand écran placé devant elle. Une bosse déforme le reflet des bandes : elle devient visible à l'œil et plus facile à détecter sur une photo. C'est le principe des lampes utilisées en débosselage sans peinture.
+Light patterns to project onto a car body, or to show on a large screen placed in front of it. A dent distorts the reflection of the stripes, which makes it visible to the eye and easier to detect in a photo. This is how the lamps used in paintless dent repair (PDR) work.
 
-## Utilisation
+## Usage
 
-1. Ouvrir `projeter.html` dans un navigateur, sur l'écran relié au projecteur. Aucune installation n'est nécessaire.
-2. Appuyer sur <kbd>F</kbd> pour le plein écran.
-3. Régler la netteté avec le premier motif (mire), puis passer aux bandes.
+1. Open `projeter.html` in a browser, on the screen connected to the projector. Nothing to install. The page is in French.
+2. Press <kbd>F</kbd> for full screen.
+3. Adjust the focus with the first pattern (test card), then move on to the stripes.
 
-| Touche | Effet |
+| Key | Effect |
 |---|---|
-| <kbd>←</kbd> <kbd>→</kbd> | Motif précédent ou suivant |
-| <kbd>↑</kbd> <kbd>↓</kbd> | Largeur des bandes |
+| <kbd>←</kbd> <kbd>→</kbd> | Previous or next pattern |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Stripe width |
 | <kbd>O</kbd> | Orientation |
-| <kbd>D</kbd> | Défilement des bandes |
-| <kbd>I</kbd> | Inverser le noir et le blanc |
-| <kbd>H</kbd> | Masquer le panneau de réglages |
+| <kbd>D</kbd> | Scroll the stripes |
+| <kbd>I</kbd> | Invert black and white |
+| <kbd>H</kbd> | Hide the settings panel |
 
-Les autres raccourcis sont affichés dans le panneau de réglages.
+Other shortcuts are listed in the settings panel.
 
-## Quel motif choisir
+## Which pattern to use
 
-| Motif | Usage |
+| Pattern | Use |
 |---|---|
-| Bandes PDR larges (3 bandes) | Le plus proche d'une lampe de débosselage, à essayer en premier avec le détecteur |
-| Bandes PDR serrées (5 ou 8 bandes) | Petites bosses et grêle |
-| Rayures à bords nets | Examen à l'œil : le bord déformé trahit la bosse |
-| Damier et grille | Déformation visible dans les deux directions |
-| Franges sinusoïdales | Séquence de 4 images décalées, pour de futurs calculs de relief |
+| Wide PDR stripes (3 stripes) | Closest to a dent repair lamp; try it first with the detector |
+| Narrow PDR stripes (5 or 8 stripes) | Small dents and hail |
+| Sharp-edged stripes | Visual inspection: the distorted edge reveals the dent |
+| Checkerboard and grid | Distortion visible in both directions |
+| Sinusoidal fringes | Sequence of 4 shifted images, for future surface relief calculations |
 
-Les fichiers `.svg` sont des versions fixes de ces motifs, utilisables sans le navigateur.
+The `.svg` files are static versions of these patterns, usable without the page.

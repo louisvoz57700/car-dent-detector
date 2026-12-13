@@ -1,45 +1,45 @@
 # dataset
 
-Photos d'entraînement et annotations. **Rien n'est publié ici** à part ce README : ni les photos, ni les annotations, qui contiennent les noms des fichiers.
+Training photos and annotations. **Nothing is published here** except this README: neither the photos nor the annotations, which contain the original file names.
 
-## Organisation attendue
+## Expected layout
 
 ```text
 dataset/
-├── raw_images/        photos ajoutées par le studio
-├── raw_labels/        annotations, un .txt par photo, même nom
-├── zenodo/            jeu de données externe : images/ et labels/
-├── hail_damage/       jeu de données externe : images/ et labels/
-├── hard_negatives/    photos sans bosse qui trompent le modèle
-├── export_colab/      zip d'entraînement généré
-└── metadata_*.json    origine, éclairage et état de vérification des photos
+├── raw_images/        photos added through the studio
+├── raw_labels/        annotations, one .txt per photo, same name
+├── zenodo/            external dataset: images/ and labels/
+├── hail_damage/       external dataset: images/ and labels/
+├── hard_negatives/    dent-free photos that fool the model
+├── export_colab/      generated training zip
+└── metadata_*.json    origin, lighting and review status of the photos
 ```
 
-Les dossiers utiles sont créés au premier lancement du serveur. Le plus simple est d'ajouter ses photos depuis le studio, sur <http://localhost:8000/studio>.
+The main folders are created the first time the server starts. The easiest way to add photos is through the studio at <http://localhost:8000/studio>.
 
-## Format des annotations
+## Annotation format
 
-Format YOLO : une ligne par bosse, avec des valeurs entre 0 et 1.
+YOLO format: one line per dent, with values between 0 and 1.
 
 ```text
-0 centre_x centre_y largeur hauteur
+0 center_x center_y width height
 ```
 
-La classe est toujours `0` (bosse). Un fichier `.txt` **vide** signifie que la photo a été vérifiée et ne contient aucune bosse. Une photo **sans fichier** n'est pas encore annotée.
+The class is always `0` (dent). A photo whose `.txt` file is **empty or missing** is exported as a dent-free photo. The studio creates an empty file for every photo it imports, so annotate new photos before exporting.
 
-## Composition actuelle
+## Current content
 
-| Source | Photos | Utilisée pour l'entraînement |
+| Source | Photos | Used for training |
 |---|---:|---|
-| Photos du studio : photos personnelles, images de vidéos, images trouvées en ligne | environ 900 | oui |
-| Minor Dents Detection Dataset (Zenodo) | 1 249 | non par défaut |
-| Hail Damage (Roboflow) | 245 | non par défaut |
+| Studio photos: personal photos, video frames, images found online | 910 | yes |
+| Minor Dents Detection Dataset (Zenodo) | 1,249 | not by default |
+| Hail Damage (Roboflow) | 245 | not by default |
 
-Les sources se choisissent dans le studio avant l'export.
+Sources are selected in the studio before exporting. The export also removes near-duplicates, which leaves 891 training photos as of 13 December 2026. The full breakdown is in the [main README](../README.md#dataset).
 
-## Crédits des jeux externes
+## External dataset credits
 
-- **Minor Dents Detection Dataset for Car Body Panels**, M. D. Z. Baig, 2025, [doi:10.5281/zenodo.16654735](https://doi.org/10.5281/zenodo.16654735). Présenté dans l'article [arXiv:2508.15431](https://arxiv.org/abs/2508.15431).
-- **Hail Damage**, Roboflow Universe, [alexaholly/hail-damage-anbzr](https://universe.roboflow.com/alexaholly/hail-damage-anbzr). Les contours d'origine ont été convertis en boîtes.
+- **Minor Dents Detection Dataset for Car Body Panels**, M. D. Z. Baig, 2025, [doi:10.5281/zenodo.16654735](https://doi.org/10.5281/zenodo.16654735). Presented in the paper [arXiv:2508.15431](https://arxiv.org/abs/2508.15431).
+- **Hail Damage**, Roboflow Universe, [alexaholly/hail-damage-anbzr](https://universe.roboflow.com/alexaholly/hail-damage-anbzr). The original outlines were converted to boxes.
 
-Ces jeux ne sont pas redistribués ici. Consulter leur page pour les télécharger et connaître leurs conditions d'utilisation.
+These datasets are not redistributed here. See their pages for downloads and terms of use.
